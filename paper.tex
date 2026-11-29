@@ -1,0 +1,2003 @@
+% The eight-cycle proof counts first roots of short paths and combines savings at two leaves.
+% Compile with pdfLaTeX using the standard elsarticle class.
+\documentclass[final,3p,11pt]{elsarticle}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,longtable}
+\usepackage{microtype}
+\usepackage{tikz}
+\tikzset{
+  cs vertex/.style={circle,draw=black,fill=white,inner sep=1.5pt,line width=.5pt},
+  cs root/.style={circle,draw=black,fill=black,inner sep=1.7pt},
+  cs selected/.style={circle,draw=black,fill=black!25,inner sep=2.3pt,line width=.8pt},
+  cs black/.style={draw=black,line width=.65pt},
+  cs gray/.style={draw=black!65,dashed,line width=.8pt},
+  cs path/.style={draw=black,densely dotted,line width=.85pt}
+}
+\clubpenalty=10000
+\widowpenalty=10000
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\theoremstyle{plain}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\sat}{sat}
+\hypersetup{pdftitle={The asymptotic saturation numbers of even cycles}}
+
+\begin{document}
+\begin{frontmatter}
+\title{The asymptotic saturation numbers of even cycles}
+% Insert author names, affiliations, and correspondence details here.
+
+\begin{abstract}
+Let $\sat(n,C_k)$ be the minimum number of edges in an $n$-vertex
+$C_k$-free graph in which adding any missing edge creates a $C_k$.
+For every fixed even $k\ge8$, we prove that
+$\sat(n,C_k)=(k-3)n/(k-4)+O_k(1)$. Our lower bound matches the
+construction of F\"uredi and Kim up to an additive constant and answers
+Kim's question for the even lengths from $8$ to $26$. Ollmann's formula
+for $C_4$ and the bounds of Lan, Shi, Wang and Zhang for $C_6$ give
+linear coefficients $3/2$ and $4/3$, respectively. Together these
+results determine the saturation number of every fixed even cycle up
+to an additive constant. Our proof uses the paths of length $k-1$
+forced by saturation to distribute edge weights in a forest of rooted
+trees.
+\end{abstract}
+
+\begin{keyword}
+Graph saturation \sep Even cycle \sep Discharging
+\MSC[2020] 05C35
+\end{keyword}
+\end{frontmatter}
+
+\section{Introduction}
+
+All graphs are finite and simple. For a graph $F$, a graph $G$ is
+$F$-saturated if $G$ is $F$-free and $G+xy$ contains a copy of $F$ for
+every pair of nonadjacent vertices $x,y$. The saturation number
+$\sat(n,F)$ is the minimum of $e(G)$ over all $n$-vertex $F$-saturated
+graphs. We write $C_k$ for the cycle of length $k$.
+
+The two shortest even cycles have different linear coefficients.
+Ollmann \cite{Ollmann} proved that
+$\sat(n,C_4)=\lfloor(3n-5)/2\rfloor$ for $n\ge5$.
+Lan, Shi, Wang and Zhang \cite{Lan} proved that
+$4n/3-2\le\sat(n,C_6)\le(4n+1)/3$ for $n\ge9$.
+For each fixed even $k\ge28$,
+Mohammadian, Poursoltani and Tayfeh-Rezaie \cite[Theorem~1.3]{MPT}
+proved that the construction of F\"uredi and Kim \cite{FK} attains
+$\sat(n,C_k)$ up to an additive constant. Kim \cite[Problem~3]{KimCycles}
+asked whether the same holds for every even $k$ from $8$ to $26$.
+The following theorem answers this question.
+
+\begin{theorem}\label{thm:main}
+For every fixed even integer $k\ge8$,
+$\sat(n,C_k)=(k-3)n/(k-4)+O_k(1)$ as $n\to\infty$.
+\end{theorem}
+
+Combining Theorem~\ref{thm:main} with the results of
+Ollmann~\cite{Ollmann} and Lan, Shi, Wang and Zhang~\cite{Lan} gives
+the following formula for all even cycle lengths.
+
+\begin{corollary}\label{cor:all-even}
+For every fixed even integer $k\ge4$,
+$\sat(n,C_k)=c_k n+O_k(1)$ as $n\to\infty$, where
+\[
+ c_k=
+ \begin{cases}
+  3/2,             & k=4,\\
+  4/3,             & k=6,\\
+  (k-3)/(k-4),     & k\ge8.
+ \end{cases}
+\]
+\end{corollary}
+
+Thus the limit of $\sat(n,C_k)/n$ as $n\to\infty$ exists for every
+even cycle and equals $c_k$. The corollary verifies the bounded-error
+form of Tuza's conjecture \cite{Tuza} for all even cycles
+(see \cite[Conjecture~1.4]{MPT}).
+
+For general cycle lengths, Barefoot, Clark, Entringer, Porter,
+Sz\'ekely and Tuza \cite{Barefoot} established bounds on
+$\sat(n,C_k)$, and Gould, \L uczak and Schmitt \cite{GLS} improved
+the upper bounds. F\"uredi and Kim \cite[Theorem~2.1]{FK} proved
+that, for $k\ge7$ and $n\ge2k-5$,
+\begin{equation}\label{eq:FK}
+ \frac{k+3}{k+2}n-1
+ <\sat(n,C_k)<
+ \frac{k-3}{k-4}n+\binom{k-4}{2}.
+\end{equation}
+They conjectured that $\sat(n,C_k)=(k-3)n/(k-4)+O(k^2)$ for all
+sufficiently large $k$ \cite[Conjecture~2.2]{FK}.
+The additive constant in Theorem~\ref{thm:main} may depend on the
+fixed even length $k$.
+
+The classical clique saturation theorem of Erd\H{o}s, Hajnal and
+Moon \cite{EHM} and the general bounds of K\'aszonyi and Tuza
+\cite{KT} are among the early results on graph saturation.
+For odd cycles, Chen \cite{Chen} determined the exact saturation
+number of $C_5$ for all sufficiently large $n$. For further background
+see the survey of Currie, Faudree, Faudree and Schmitt \cite{CFFS}.
+Related questions concern maximum-degree restrictions for
+clique-saturated graphs \cite{AEHK96,EH94} and the minimum spectral
+radius of graphs saturated with respect to a clique \cite{CZ,KKKO,KKOSW,WH}
+or a union of paths \cite{ALOZ,ZZ}.
+
+Our proof builds on the distance-layer decomposition of \cite{MPT}.
+Section~\ref{sec:structure} derives the path restrictions imposed by
+saturation and computes the surplus edge weight in each rooted tree.
+For even $k\ge10$, Section~\ref{sec:atleast-ten} combines these
+surpluses within each component. For $k=8$,
+Section~\ref{sec:eight-complete} uses the first roots reached by
+seven-edge paths to control the exceptional vertices. In a deficient
+tree component with at least two positive trees, any two leaves cover
+a deficit of two units, and any leaf of zero reserve covers a deficit
+of one.
+
+\section{The layered decomposition}
+\label{sec:structure}
+
+Fix an even integer \(k=2L+4\ge 8\), and let \(G\) be a
+\(C_k\)-saturated graph. Put
+\[
+ \alpha=\frac{1}{2L},\qquad c=\begin{cases}50,&L=2,\\6L+7,&L\ge3.\end{cases}
+\]
+Our aim is to distribute one unit of weight per edge so that all but
+$O_k(1)$ vertices receive at least $1+\alpha=(k-3)/(k-4)$.
+The layer trees below first retain the weight needed at their own vertices;
+their surplus is then assigned to their external roots.
+We may assume \(|V(G)|\ge k\), since the result for graphs of smaller
+order follows by increasing the additive constant. For nonadjacent vertices
+\(x,y\) of \(G\), an \(x\)--\(y\) path of length \(k-1\) is called
+a \emph{witness}. Saturation guarantees such a path, and in particular
+\(G\) is connected. The length of a path is its number of edges.
+The decomposition follows \cite[Section 4]{MPT}; we include the structural
+details needed below.
+
+\subsection{Leaves and degree-two paths}
+\label{sec:leaf-restrictions}
+
+A vertex adjacent to a leaf is called a \emph{support}. A \emph{thread}
+is a path whose internal vertices have degree two in $G$.
+
+\begin{lemma}[A path through a neighbor of a support]\label{lem:pendant-arm-return}
+Let $svd$ be a two-edge path, and let $p\notin\{v,d\}$ be a leaf at
+$s$. Suppose every other edge at $v$ starts a thread, with pairwise
+disjoint interiors avoiding $s,d$. If every two of these threads have
+total length greater than $k-2$, then some thread of length $A$ has
+its far end joined to $s$ or $d$ by a path of length $k-3-A$
+avoiding $v$ and the other vertex of $\{s,d\}$. The same holds with
+$k-4$ in place of $k-2$ if neither $s$ nor $d$ is a far end.
+\end{lemma}
+\begin{proof}
+Deleting $p$ from a witness for $p,d$ gives an $(k-2)$-edge
+$s$--$d$ path through $v$, since otherwise $svd$ closes a $C_k$.
+Figure~\ref{fig:support-thread-return} shows the forbidden bypass
+and one of the two possible orientations through $v$.
+Using $sv,vd$ gives only two edges. Traversing two threads costs more
+than $k-2$ edges in the first case. In the second case it also costs an
+edge at each end, again exceeding $k-2$. Hence it traverses one thread
+and uses $sv$ or $vd$. The remaining segment has length $k-3-A$.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+  point/.style={circle,draw=black,fill=white,inner sep=0pt,minimum size=4pt,line width=.6pt},
+  edge/.style={draw=black,line width=.65pt},
+  route/.style={draw=black,line width=.95pt,dash pattern=on 3pt off 1.8pt}]
+  \begin{scope}
+    \coordinate (p) at (0,0);
+    \coordinate (s) at (1,0);
+    \coordinate (v) at (3,0);
+    \coordinate (d) at (5,0);
+    \draw[edge] (p)--(s)--(v)--(d);
+    \draw[route] (s) .. controls +(0,1.65) and +(0,1.65) ..
+      node[pos=.5,above=2pt] {$k-2$} (d);
+    \node at (3,.62) {$C_k$};
+    \foreach \q in {p,s,v,d}{\node[point,label=below:$\q$] at (\q) {};}
+    \node at (2.65,-.87) {(a)};
+  \end{scope}
+  \begin{scope}[xshift=6.45cm]
+    \coordinate (p) at (0,0);
+    \coordinate (s) at (1,0);
+    \coordinate (v) at (2.2,0);
+    \coordinate (d) at (5.8,0);
+    \coordinate (y) at (4,1.2);
+    \draw[edge] (p)--(s);
+    \draw[edge,line width=.95pt] (s)--(v);
+    \draw[edge,draw=black!55] (v)--(d);
+    \draw[route] (v) .. controls +(0,.8) and +(-.65,0) ..
+      node[pos=.52,above left=0pt] {$A$} (y);
+    \draw[route] (y) .. controls +(.65,0) and +(0,.8) ..
+      node[pos=.48,above right=0pt] {$k-3-A$} (d);
+    \foreach \q in {p,s,v,d}{\node[point,label=below:$\q$] at (\q) {};}
+    \node[point,label=above:$y$] at (y) {};
+    \node at (2.95,-.87) {(b)};
+  \end{scope}
+\end{tikzpicture}
+\caption{The witness after its leaf edge $ps$ is removed. Dashed segments
+represent paths of the indicated lengths. In (a), a path avoiding $v$
+closes a $C_k$ with $svd$. In (b), the path uses $sv$ and a thread
+from $v$ to $y$. If the witness uses $vd$ instead, the remaining segment joins $s$ to $y$.}
+\label{fig:support-thread-return}
+\end{figure}
+
+Every support has exactly one leaf and degree at least three:
+a second leaf or a support of degree two gives a pair whose only
+connecting path has length two. Every other neighbor $v$ of a support
+$s$ has degree at least three as well: if $N(v)=\{s,d\}$, the lemma
+would require a third edge at $v$. If adjacent supports $s,v$ have
+$d_G(v)=3$, let $d$ be the neighbor of $v$ other than $s$ and its
+leaf. The same witness must pass through $v$, but no simple
+$s$--$d$ path can use the leaf edge at $v$. Thus adjacent supports
+both have degree at least four.
+
+\begin{lemma}\label{lem:external-neighbor}
+The endpoints of a path of length at least two on degree-two
+vertices have no common neighbor outside the path. Moreover,
+every path on degree-two vertices has length at most \(k-2\).
+\end{lemma}
+\begin{proof}
+Let \(u_0\ldots u_r\) be such a path with a common external neighbor
+\(z\) of its endpoints. The only \(u_0\)--\(u_r\) paths have lengths
+\(2\) and \(r\), so \(r=k-1\). The vertices \(u_1,u_r\) are then
+nonadjacent and the only paths between them have lengths \(3\) and
+\(k-2\), a contradiction.
+
+For the second assertion, suppose \(u_0\ldots u_{k-1}\) is a path
+on degree-two vertices. A witness for \(u_0,u_2\) cannot use
+\(u_0u_1u_2\). Its terminal segment is therefore
+\(u_{k-1}u_{k-2}\ldots u_2\). The remaining segment is a two-edge
+path from \(u_0\) to \(u_{k-1}\), contradicting the first assertion.
+\end{proof}
+
+The next lemma turns witnesses between two threads into
+short paths between their endpoints.
+
+\begin{lemma}[Offset endpoints on two threads]\label{lem:offset-threads}
+Let $P=wp_1\ldots p_{A-1}y$ and
+$Q=wq_1\ldots q_{B-1}z$ be threads of lengths $A,B\ge4$.
+Suppose that they intersect only at $w$, or only at their
+common endpoints when $y=z$. For $j\in\{1,2\}$, either there
+is a $w$--$y$ path of length $k-2-A$, or there is a
+$y$--$z$ path of length $k+2j-A-B$. Each alternative avoids the
+internal vertices of $P$ and $Q$; a path of length zero is
+allowed only when $y=z$.
+
+Consequently, if $A+B\ge k+1$, then either
+$A+B=k+1$ and $yz\in E(G)$, or $A,B\le k-3$ and there are
+$w$--$y$ and $w$--$z$ paths of lengths $k-2-A$ and $k-2-B$,
+respectively, avoiding the internal vertices of $P$ and $Q$.
+If $A=B=k-3$ and $y=z$, there is also a two-edge
+$w$--$y$ path avoiding both thread interiors.
+If $d(w)=3$, $A=k-3$ and $B=k-4$, then $k=8$,
+$wy\notin E(G)$ and $yz\in E(G)$.
+\end{lemma}
+\begin{proof}
+Choose a witness between $p_j$ and $q_{j+1}$. If both ends point
+toward $w$, it has length $2j+1\le5<k-1$. If the first points
+toward $w$ and the second away, deleting its first $j$ edges gives
+a $w$--$q_{j+1}$ path of length $k-1-j$. This path and the first
+$j+1$ edges of $Q$ form a $C_k$: degree two prevents their interiors
+from meeting. The two remaining orientations are shown in
+Figure~\ref{fig:offset-witness}. If the first end points away
+from $w$ and the second toward $w$, removing the forced end segments leaves a $w$--$y$ path
+of length $k-1-(A-j)-(j+1)=k-2-A$. If both point away, it leaves
+a $y$--$z$ path of length $k-1-(A-j)-(B-j-1)=k+2j-A-B$.
+These paths avoid both thread interiors because the thread vertices
+have degree two and the witness is simple. The path between the far
+endpoints is trivial if $y=z$.
+
+For $A+B\ge k+1$, take $j=1$. The far-end alternative can only
+be the edge $yz$ when $A+B=k+1$, or a trivial path when
+$A+B=k+2$ and $y=z$. The latter is excluded by taking $j=2$.
+Interchanging the threads gives both return paths; their positive
+lengths give $A,B\le k-3$.
+
+Finally, if $A=B=k-3$ and $y=z$, a witness between $p_1,q_1$
+cannot point toward $w$ at both ends, giving length two, or away
+at both ends, requiring $2k-8>k-1$ edges. Either remaining choice
+leaves a two-edge $w$--$y$ path avoiding both thread interiors.
+
+For the mixed lengths, suppose $wy$ is the third edge at $w$.
+If $y=z$, the preceding sum bound gives an exterior two-edge
+$w$--$y$ path, impossible. If $y\ne z$, consider $p_1$ and
+$p_{A-2}$. The routes along $P$ and via $wy$ have lengths $k-6$
+and four. Every other route traverses $Q$ from $w$ to $z$ before
+reaching $y$, and has length at least $1+(k-4)+1+2=k$.
+Thus $wy$ is absent. Since $A+B=2k-7\ge k+1$, the sum bound
+now gives $A+B=k+1$ and $yz\in E(G)$, hence $k=8$.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+  \coordinate (y) at (0,0); \coordinate (p) at (2.55,0);
+  \coordinate (w) at (4.55,0); \coordinate (q) at (6.60,0);
+  \coordinate (z) at (9.65,0);
+  \draw[cs black] (y)--(p)--(w)--(q)--(z);
+  \draw[cs path] (y) .. controls +(0,1.40) and +(0,1.40) ..
+    node[pos=.5,above,inner sep=1.6pt] {$k-2-A$} (w);
+  \draw[cs path] (y) .. controls +(0,-1.40) and +(0,-1.40) ..
+    node[pos=.5,below,inner sep=1.6pt] {$k+2j-A-B$} (z);
+  \foreach \xa/\xb/\len in {y/p/{A-j},p/w/{j},w/q/{j+1},q/z/{B-j-1}}
+    \path (\xa)--node[midway,above,inner sep=2pt] {$\len$} (\xb);
+  \node[cs vertex,label=left:{$y$}] at (y) {};
+  \node[cs vertex,label=right:{$z$}] at (z) {};
+  \foreach \v/\lab in {p/p_j,w/w,q/q_{j+1}}
+    \node[cs vertex,label=below:{\strut$\lab$}] at (\v) {};
+\end{tikzpicture}
+\caption{The two threads in Lemma~\ref{lem:offset-threads}, shown with
+distinct far ends. Each solid segment is labeled by its length.
+Read a witness from $p_j$ toward $y$. At its other end, moving from
+$q_{j+1}$ toward $w$ leaves the upper dotted path. Moving toward $z$
+leaves the lower one. The two arcs show alternative conclusions.}
+\label{fig:offset-witness}
+\end{figure}
+
+\begin{corollary}\label{cor:offset-equal-sum}
+Under the hypotheses of Lemma~\ref{lem:offset-threads}, suppose
+$A+B=k$ and there is no $w$--$y$ path of length $k-2-A$
+avoiding the thread interiors. Then there are $y$--$z$ paths
+of lengths two and four avoiding those interiors. If $w$ has
+at most one neighbor outside the thread interiors, these paths
+also avoid $w$.
+\end{corollary}
+\begin{proof}
+Apply the lemma with $j=1,2$. A simple $y$--$z$ path through
+$w$ and avoiding both thread interiors would require two
+distinct neighbors of $w$ outside those interiors.
+\end{proof}
+
+\begin{lemma}\label{lem:augmented}
+For each of two vertex-disjoint paths of length $k-4$ on
+degree-two vertices, adjoin the other neighbor of each endpoint.
+The two resulting vertex sets are disjoint.
+\end{lemma}
+\begin{proof}
+The added neighbors are external: joining the endpoints of one
+path would give a component on $k-3$ vertices. They are distinct
+by Lemma~\ref{lem:external-neighbor}. Nor can the two paths have
+an edge between them, since this would produce a degree-two path
+of length $2k-7\ge k-1$.
+If their augmented sets intersect, the common vertex is therefore
+an added neighbor. The two augmented paths are threads of length
+$k-2$ starting there, with disjoint interiors and no endpoint in
+the other interior. This contradicts Lemma~\ref{lem:offset-threads}.
+\end{proof}
+
+\subsection{Reduction of parallel threads}
+
+Whenever $x,y$ admit more than three internally disjoint threads
+of length $k-3$, retain three and delete the other interiors.
+A witness using a deleted thread traverses it completely and cannot
+traverse another $x$--$y$ thread. It therefore meets at most two
+retained interiors, each containing an endpoint of the witness.
+Replace the deleted segment by an unused retained thread to obtain
+a simple witness of the same length. The induced graph remains
+$C_k$-saturated. Each deletion removes $k-4$ vertices and $k-3$
+edges, preserving $e(G)-(1+\alpha)|V(G)|$. Repeat this operation until no reduction
+is possible. The last reduction,
+if any, leaves at least $2+3(k-4)\ge k$ vertices. We work in the
+reduced graph from now on.
+
+\subsection{A bounded set and the distance layers}
+
+Call a vertex \(v\) eligible if every vertex within distance \(L\)
+of \(v\) has degree less than \(c\). For each eligible vertex let
+\(D(v)\) be its ball of radius \(L+1\). Choose a maximal family
+of vertex-disjoint paths of length \(2L=k-4\) on degree-two
+vertices. The middle vertex of each path is eligible, and its
+ball of radius \(L+1\) is the path together with the two external
+neighbors of its endpoints. These balls are pairwise disjoint by
+Lemma~\ref{lem:augmented}. Extend their centers to a maximal set
+\(U\) of eligible vertices with pairwise disjoint balls \(D(v)\),
+and put \(M=\bigcup_{v\in U}D(v)\).
+
+Each ball contains at most \(\sum_{j=0}^{L+1}(c-1)^j<c^{L+2}\)
+vertices. Distinct centers are at distance at least \(2L+3\), so
+a witness between them has its two middle vertices in the two
+respective balls. Its middle edge determines that pair of balls
+uniquely, because the balls are disjoint. Choosing one witness for
+each pair of centers therefore gives distinct middle edges. Thus
+\[
+ \binom{|U|}{2}\le e(G[M]),\qquad |M|\le c^{L+2}|U|.
+\]
+By the even-cycle extremal bound of Bondy and Simonovits \cite{BS},
+\(e(G[M])=O_k(|M|^{1+1/(L+2)})\). Hence \(|M|=O_k(1)\).
+By maximality of the original path family, every path of length
+\(2L\) on degree-two vertices meets \(M\). Here and below degrees
+are measured in \(G\).
+
+Let \(A\) be the set of leaves outside \(M\) with a neighbor in
+\(M\), and let \(D_0\) be the set of nonleaves outside \(M\) with
+a neighbor in \(M\). Let \(B\) consist of the remaining vertices
+outside \(M\) of degree at least \(c\), and set \(R=D_0\cup B\).
+Each vertex of \(M\) has at most one leaf neighbor, so
+\(|A|\le |M|\). If \(R\) is empty and \(M\ne\varnothing\),
+connectivity implies \(V(G)=M\cup A\). In this case
+\(|V(G)|=O_k(1)\), so the desired lower bound follows by adjusting
+the additive constant. If \(M\) and \(R\) are both empty,
+every vertex is eligible, contradicting the maximality
+of \(U\). We may therefore assume \(R\ne\varnothing\).
+
+For \(v\in V(G)\), put \(\rho(v)=\dist_G(v,R)\). For \(i\ge1\)
+let \(D_i\) consist of the vertices outside \(M\cup A\cup R\)
+with \(\rho(v)=i\). When \(M\ne\varnothing\), every shortest path
+from a vertex \(v\notin M\cup A\) to \(M\) enters \(M\) from
+\(R\), giving
+\begin{equation}\label{eq:core-distance}
+ \dist_G(v,M)\ge \rho(v)+1.
+\end{equation}
+If \(\rho(v)\ge L+1\) for some \(v\notin M\cup A\cup R\),
+then the radius-\((L+1)\) ball about \(v\) misses \(M\), and
+the radius-\(L\) ball about \(v\) contains no vertex of degree
+at least \(c\), since all such vertices lie in \(M\cup R\).
+Thus \(v\) could be added to \(U\). It follows that the layers
+are \(D_1,\ldots,D_L\). Every vertex of \(D_i\) has degree less
+than \(c\), and there are no edges from these layers to \(M\cup A\).
+As \(\rho\) is a distance in \(G\), it changes by at most one
+along any edge.
+
+Choose a parent in \(M\) for every vertex of \(D_0\), a parent
+in \(R\) for every vertex of \(D_1\), and a parent in \(D_{i-1}\)
+for each vertex in \(D_i\) with \(i\ge2\). The latter choices
+exist by shortest paths to \(R\). Call the parent edges black
+and all other edges gray. No edge is chosen twice, and every
+edge within \(R\) is gray. Put \(D=\bigcup_{i=1}^L D_i\).
+The black edges inside \(D\) form a forest. For \(v\in D\),
+let \(T_v\) consist of \(v\) and its descendants in this forest.
+We call \(T_u\) a \(D_1\)-tree when \(u\in D_1\), and refer to
+\(u\) as its initial vertex. Its parent \(x\in R\) is the
+\emph{external root}, or simply the root, of \(T_u\); in particular,
+\(x\notin V(T_u)\). We call \(T_v\) a nonleaf tree when \(v\)
+is not a leaf of \(G\), even if \(T_v\) consists of a single vertex.
+A leaf in \(M\) has its neighbor
+in \(M\), since the balls defining \(M\) have positive radius.
+Thus any leaf adjacent to \(R\) lies in \(D_1\) and chooses
+its neighbor as its parent.
+Figure~\ref{fig:layers} illustrates the layers and the resulting forest.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+  \fill[black!5,rounded corners=5pt] (-1.3,-1.2) rectangle (1.4,1.95);
+  \foreach \yy/\lab in {2.65/{R=D_0\cup B},1.65/{D_1},.55/{D_2},-1/{D_L}} {
+    \draw[black!15] (-1.5,\yy)--(6.65,\yy);
+    \node[anchor=east] at (-1.65,\yy) {$\lab$};
+  }
+  \node at (-1.9,-.2) {$\vdots$};
+  \draw[black!45,rounded corners=3pt] (-.5,3.2) rectangle (.5,3.85);
+  \node[anchor=east] at (-.62,3.53) {$M$};
+  \node[cs root,label=right:$h$] (h) at (0,3.53) {};
+  \node[cs root,label=above left:$x\in D_0$] (x) at (0,2.65) {};
+  \node[cs root,label=above right:$y\in B$] (y) at (5.2,2.65) {};
+  \node[cs vertex,label=above right:$u$] (u) at (0,1.65) {};
+  \node[cs vertex] (v) at (4.1,1.65) {};
+  \node[cs vertex] (w) at (6.1,1.65) {};
+  \node[cs vertex] (a) at (-.8,.55) {};
+  \node[cs vertex] (b) at (.8,.55) {};
+  \node[cs vertex] (c) at (4.1,.55) {};
+  \node[cs vertex] (d) at (6.1,.55) {};
+  \node[cs vertex] (aa) at (-.8,-1) {};
+  \node[cs vertex] (bb) at (.8,-1) {};
+  \node[cs vertex] (cc) at (4.1,-1) {};
+  \node[cs vertex] (dd) at (6.1,-1) {};
+  \foreach \s/\t in {h/x,x/u,y/v,y/w,u/a,u/b,v/c,w/d}
+    \draw[cs black] (\s)--(\t);
+  \foreach \xx in {-.8,.8,4.1,6.1} {
+    \draw[cs black] (\xx,.55)--(\xx,.22);
+    \node at (\xx,-.18) {$\vdots$};
+    \draw[cs black] (\xx,-.58)--(\xx,-1);
+  }
+  \draw[cs gray] (x)--(y);
+  \draw[cs gray] (b)--(c);
+  \draw[cs gray] (bb)--(cc);
+  \node at (-.9,1.15) {$T_u$};
+  \draw[cs black] (7.2,2.2)--(8.05,2.2);
+  \node[anchor=west] at (8.2,2.2) {parent edge};
+  \draw[cs gray] (7.2,1.55)--(8.05,1.55);
+  \node[anchor=west] at (8.2,1.55) {gray edge};
+  \node[align=left,anchor=west] at (7.2,.2)
+    {$x$ is the root of $T_u$;\\$x\notin V(T_u)$.};
+\end{tikzpicture}
+\caption{The distance layers and the black forest, shown locally.
+Solid edges are chosen parent edges; dashed gray edges are unchosen edges.
+The shaded region represents $T_u$; its external root $x$ lies outside it.
+Vertical dots suppress intermediate layers. Other vertices and incident
+edges, including further edges at the high-degree vertex $y$, are omitted.}
+\label{fig:layers}
+\end{figure}
+
+\subsection{Integer surplus on the forest}
+
+Give each edge weight one. Assign a black edge to the vertex
+that chose it, and split each gray edge into two half-edges of
+weight $1/2$. Let $g(v)$ be the number of gray half-edges at $v$,
+and put $g(T)=\sum_{v\in V(T)}g(v)$. A vertex is \emph{gray-free}
+if $g(v)=0$, and \emph{gray-positive} if $g(v)>0$.
+
+\begin{lemma}\label{lem:one-gray}
+Let $v\in D$. If $g(T_v)=0$, then $v$ is a leaf and
+$T_v=\{v\}$. If $g(T_v)=1$, then either $T_v$ is a path
+on degree-two vertices with its gray half-edge at the terminal
+vertex, or $T_v$ consists of $v$ and its leaf child with the
+gray half-edge at $v$.
+\end{lemma}
+\begin{proof}
+Exactly one black edge enters $T_v$, so the degree sum gives
+\begin{equation}\label{eq:subtree-handshake}
+ g(T_v)=1+\sum_{w\in V(T_v)}(d_G(w)-2).
+\end{equation}
+If $v$ is not a leaf, pair each support with its unique leaf child.
+Their joint summand is $d_G(w)-3\ge0$; every remaining summand
+is $d_G(w)-2\ge0$. Hence $g(T_v)\ge1$, and a zero gray count
+occurs only at a singleton leaf.
+If $g(T_v)=1$, all nonleaf nonsupports in $T_v$ have degree two
+and all supports have degree three. A support cannot then have
+a nonleaf neighbor in $T_v$, by the leaf restrictions. Hence a
+support, if present, is $v$ and its only child is its leaf.
+Otherwise $T_v$ is a degree-two path. The locations of their
+unique gray half-edges follow from these degrees.
+\end{proof}
+
+For a nonleaf $v\in D_i$, put $h(v)=L-i+1$,
+$b(v)=h(v)g(T_v)-|V(T_v)|$, and let $\delta_v$ indicate whether
+$v$ supports a leaf. Write $\mathcal C(v)$ for its nonleaf children
+and $c_v=|\mathcal C(v)|$. At $D_1$ the quantity $\alpha b(v)$ measures the available edge weight.
+
+\begin{lemma}[Integer surplus]\label{lem:layer-width}
+For every nonleaf $v\in D_i$, with $h=h(v)$,
+\begin{align}
+ b(v)&=h g(v)+\sum_{z\in\mathcal C(v)}\bigl(b(z)+g(T_z)\bigr)
+       -1-\delta_v,\label{eq:surplus-recursion}\\
+ b(v)-g(T_v)+1
+     &=(h-1)g(v)+\sum_{z\in\mathcal C(v)}b(z)-\delta_v\ge0.
+       \label{eq:local-reserve}
+\end{align}
+In particular, $b(v)\ge g(T_v)-1\ge0$. More precisely,
+\begin{equation}\label{eq:subtree-degree-bound}
+ b(v)\ge
+ \begin{cases}
+ h g(v)+c_v-1,&v\text{ is a nonsupport},\\
+ h g(v)+3c_v-2,&v\text{ is a support}.
+ \end{cases}
+\end{equation}
+\end{lemma}
+\begin{proof}
+The identities follow by decomposing $T_v$ into $v$, its possible
+leaf, and the subtrees below its nonleaf children. Write $G_w=g(T_w)$. Every vertex $w$ has at most $G_w$ children.
+Indeed, each nonleaf child accounts for at least one gray half-edge.
+If $w$ has a leaf, either $g(w)>0$ or $w$ has a nonleaf child
+with gray count at least two, by Lemma~\ref{lem:one-gray} and the
+leaf restrictions. At each depth the subtrees rooted there are
+disjoint. Thus every positive depth in $T_v$ contains at most $G_v$
+vertices. As there are at most $h-1$ such depths,
+$|T_v|\le1+(h-1)G_v$, which gives \eqref{eq:local-reserve}.
+If $v$ is a nonsupport, each child contributes at least one
+to $b(z)+g(T_z)$; if $v$ is a support, each contributes at least three.
+Substitution in \eqref{eq:surplus-recursion} gives
+\eqref{eq:subtree-degree-bound}.
+\end{proof}
+
+\begin{corollary}\label{cor:zero-surplus}
+A nonleaf subtree $T_v$, with $v\in D_i$, has $b(v)=0$ if and
+only if it is a descending degree-two path ending in $D_L$, or
+$i=L-1$ and it consists of a degree-three support and its leaf child.
+\end{corollary}
+\begin{proof}
+By \eqref{eq:local-reserve}, zero surplus forces $g(T_v)=1$.
+The two forms in Lemma~\ref{lem:one-gray} then have
+$b(v)=h(v)-|V(T_v)|$. Equality places the path's terminal in
+$D_L$, or gives $h(v)=2$ for the support and its leaf.
+The converse follows from the same formula.
+\end{proof}
+
+Write $\beta(T_v)=\alpha b(v)\ge0$.
+For a $D_1$-tree $T_u$, its gray half-edges have total weight
+$L\alpha g(T_u)$. Reserve $\alpha$ at each of its vertices;
+the remaining weight is exactly its surplus $\beta(T_u)$. Together with the
+black edge at each vertex, this reserves weight $1+\alpha$
+throughout every nonleaf $D_1$-tree. A singleton leaf in $D_1$
+still needs an additional $\alpha$ from its root. Gray half-edges
+outside $D$ remain unassigned.
+
+\begin{proposition}[Common decomposition]\label{lem:common-decomposition}
+For each fixed even $k=2L+4\ge8$, after the thread reduction there
+are a bounded set $M$, a set $A$ of at most $|M|$ leaves, roots
+$R=D_0\cup B$, and distance layers $D_1,\ldots,D_L$ with the
+properties established above. All layer vertices have degree less
+than $c$; $B$ has no neighbor in $M$; and every degree-two path
+of length $2L$ meets $M$. Every nonleaf $D_1$-tree has
+nonnegative surplus after reserving weight $1+\alpha$ at each
+of its vertices. The weight available for the remaining assignments
+consists of these surpluses and the gray half-edges outside the layers,
+together with edge weights at vertices whose required total has not
+yet been specified.
+The reduction preserves $e(G)-(1+\alpha)|V(G)|$.
+\end{proposition}
+\begin{proof}
+The chosen balls and parent forest give the structural assertions.
+Lemma~\ref{lem:layer-width} gives the surplus, and each edge is counted
+once in the allocation above.
+\end{proof}
+
+\subsection{Surplus of a layer component}
+
+We first sum the integer surpluses over components, before assigning
+their remaining weight to roots. A \emph{layer component} is a component
+of $G[D]$ other than a singleton whose vertex is a leaf of $G$ in $D_1$.
+Contract each nonleaf $D_1$-tree in such a component $U$ to obtain a connected multigraph
+$J_U$; retain loops and parallel gray edges. Let $o_U$ count the
+gray edges from $U$ to $R$, which we call \emph{root outlets}, and put
+$\mu_U=e(J_U)-v(J_U)+1$.
+
+The black edge joining a nonleaf initial vertex to its external root
+is called a \emph{root incidence}. Distinct incidences may have the same root.
+For an initial vertex $u$, let $I_2(u)=1$ if its root is a
+gray-free degree-three support in $D_0$, and put $I_2(u)=0$
+otherwise. The nominal contribution required at its root incidence, in units of
+$\alpha$, is $q_u=1+I_2(u)$. The value two also covers the root's
+leaf when $u$ is its unique nonleaf child. Define the reserve
+$\kappa_u$ and the component totals by
+\[
+ \kappa_u=b(u)-g(T_u)+1-I_2(u),\qquad
+ b_U=\sum_{T_u\subseteq U}b(u),\quad
+ N_U=\sum_{T_u\subseteq U}q_u,\quad
+ K_U=\sum_{T_u\subseteq U}\kappa_u.
+\]
+
+\begin{proposition}[Component surplus]\label{prop:component-surplus}
+For every layer component,
+\begin{equation}\label{eq:component-surplus}
+ b_U-N_U=K_U-2+2\mu_U+o_U.
+\end{equation}
+In particular $\kappa_u\ge-I_2(u)$ by \eqref{eq:local-reserve}.
+\end{proposition}
+\begin{proof}
+Since $\sum g(T_u)=2e(J_U)+o_U$, summing
+$b(u)-q_u=\kappa_u+g(T_u)-2$ gives \eqref{eq:component-surplus}.
+\end{proof}
+
+In particular, fixing the first-layer parents fixes $b_U$ and $K_U$.
+Indeed, if $r=|U\cap D_1|$, $s=|U|-r$ and $e=e(G[U])$, then
+there are $s$ internal black edges, so $e(J_U)=e-s$ and
+$b_U=2L(e-s)+Lo_U-r-s$. Equation~\eqref{eq:component-surplus}
+then determines $K_U$.
+
+Call a nonleaf $D_1$-tree \emph{null} if $b(u)=0$, and
+\emph{positive} otherwise. By Corollary~\ref{cor:zero-surplus} a
+null tree has one gray half-edge and its initial has degree two
+or is a degree-three support. Its external root is therefore a
+nonsupport, and $q_u=1$ and $\kappa_u=0$.
+
+For a component $U$ containing a positive tree, contract each null
+tree onto its positive neighbor in $J_U$ and denote the resulting
+multigraph by $J$. This preserves $\mu_U$ and $o_U$. We call $U$
+\emph{closed} if $o_U=0$, and a \emph{singleton} if $v(J)=1$.
+Leaves of $J$ represent positive trees. At a positive tree $T_u$
+let $m_u$ count its null neighbors, called \emph{null mates}.
+The half-edges leading to these mates are \emph{paired};
+the other $\eta_u=g(T_u)-m_u$ are \emph{unpaired}. Its own
+incidence and the $m_u$ null incidences have total target $q_u+m_u$.
+Figure~\ref{fig:layer-component-contraction} follows these incidences
+through the contraction in the case $m_u=1$.
+Write $a_u=g(u)$ and $S_u=\sum_{v\in\mathcal C(u)} b(v)$.
+The definition of $\kappa_u$ and \eqref{eq:local-reserve} give
+\begin{equation}
+ b(u)-(q_u+m_u)=\kappa_u+\eta_u-2,\qquad
+ \kappa_u=(L-1)a_u+S_u-\delta_u-I_2(u).
+ \label{eq:nominal-deficit}
+\end{equation}
+Thus $K_U$ is the sum of the reserves of the positive trees of
+$U$, and $N_U-b_U$ is its deficit. We call an initial or its tree
+\emph{ordinary} if $q_u=1$ and \emph{two-unit} if $q_u=2$.
+The leaf restrictions give $\delta_u+I_2(u)\le1$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.08cm,y=1cm,font=\footnotesize,
+  treebox/.style={draw=black!75,rounded corners=2pt,inner sep=3pt,
+    align=center,minimum height=.69cm,minimum width=1.03cm},
+  positive/.style={treebox,fill=black!9,minimum width=1.22cm},
+  quotient/.style={circle,minimum size=.68cm,draw=black,fill=black!9,inner sep=3pt}]
+  % Each tree box suppresses its internal vertices and edges.
+  \draw[black!55,rounded corners=3pt] (-.71,-.66) rectangle (6.86,.53);
+  \node[treebox]  (na) at (0,0)    {$T_a$\\[-2pt]{\scriptsize null}};
+  \node[positive] (pu) at (1.93,0) {$T_u$\\[-2pt]{\scriptsize positive}};
+  \node[positive] (pv) at (4.22,0) {$T_v$\\[-2pt]{\scriptsize positive}};
+  \node[treebox]  (nb) at (6.15,0) {$T_b$\\[-2pt]{\scriptsize null}};
+  \foreach \tree/\xx/\rootlabel in {na/0/y_u,pu/1.93/x_u,pv/4.22/x_v,nb/6.15/y_v}{
+    \node[cs root,label=above:{$\rootlabel$}] (root-\tree) at (\xx,1.02) {};
+    \draw[cs black] (root-\tree)--(\tree.north);
+  }
+  \draw[cs gray] (na)--node[below,font=\scriptsize]{paired}(pu);
+  \draw[cs gray] (pu)--node[above]{$e$}
+                       node[below,font=\scriptsize]{unpaired}(pv);
+  \draw[cs gray] (pv)--node[below,font=\scriptsize]{paired}(nb);
+  \node at (3.075,-.96) {Layer component $U$};
+  \draw[->,>=stealth,black!75] (7.03,0)--(7.87,0);
+  \node[quotient] (ju) at (8.58,0) {$T_u$};
+  \node[quotient] (jv) at (10.62,0) {$T_v$};
+  \draw[cs gray] (ju)--node[above]{$e$}(jv);
+  \node at (9.60,-.96) {Multigraph $J$};
+\end{tikzpicture}
+\caption{A closed layer component, with one box for each black tree.
+Solid edges lead to the external roots. Each null tree is contracted
+onto its positive neighbor, leaving the unpaired gray edge $e$ in $J$.
+At $T_u$ the own incidence at $x_u$ and the null incidence at $y_u$
+have total target $q_u+1$.}
+\label{fig:layer-component-contraction}
+\end{figure}
+
+\subsection{Path pairs and the weight at roots}
+\label{sec:root-budgets}
+
+Call a layer component a \emph{path pair} if, together with its two
+root edges, it is a thread with $n=2L$ or $2L-1$ degree-two internal
+vertices. The two roots are distinct by Lemma~\ref{lem:external-neighbor}.
+Its $n+1$ edges leave $2L-n$ units of $\alpha$ after its internal
+vertices receive $1+\alpha$. Thus the longer pair pays zero at both
+roots. The shorter pair gives its unit to a degree-two root if present,
+and otherwise gives a half to each root. Indeed, every degree-two
+path of length $2L$ meets $M$, so a longer pair has no degree-two root
+and a shorter pair has at most one.
+
+\begin{lemma}[Root criterion]\label{lem:common-root-budget}
+Put $\tau=(2L+2)/(c-1)$. Reserve the path pairs for the final
+assignment. Suppose the other components retain $1+\alpha$ at their
+layer vertices. Outside $O_k(1)$ exceptional roots, suppose that all
+gray-positive $D_0$ demands are met without path pairs, and that every
+nonpair incidence at a gray-free $D_0$ root retains its nominal
+contribution unless the root and its possible leaf are already paid
+without path pairs. At each nonexceptional root in $B$, assume every nonpair incidence receives
+at least $1/3$ and each gray half-edge retains at least $5\tau$ units.
+Then all remaining roots and their leaves can be paid, apart from
+at most $|M|$ additional roots when $k=8$. In particular,
+$e(G)\ge(1+\alpha)|V(G)|-O_k(1)$.
+\end{lemma}
+\begin{proof}
+An initial zero at $x$ determines a thread of length $k-3$ to
+$y\in M\cup R$: for a shorter pair extend through its degree-two
+root to its parent in $M$. An initial half determines a thread
+of length $k-4$ to $z\in R$. Distinct threads at a root have
+disjoint interiors, since an extension uses the unique nonleaf
+child of a degree-two root. Their far endpoints lie in $M$ or have
+degree at least three, so lie outside the other interiors.
+
+Two zero threads at $x$ force edges from $x$ to both far ends by
+Lemma~\ref{lem:offset-threads}. At $B$ these edges are gray;
+parallel-thread reduction allows at most three threads per far end.
+A gray-free root with two zeros would therefore lie in $D_0$ and
+both threads would end at its core parent $m$. The same lemma gives
+an exterior two-edge $x$--$m$ path. Its midpoint lies in $M\cup R$,
+forcing a gray edge at $x$. Thus a gray-free root has at most one
+initial zero, and a root in $B$ of gray degree $g>0$ has at most $3g$.
+
+The remaining demand at a $D_0$ root is one unit, or two at
+a support. A gray-free support has no path pair, since it cannot
+neighbor a degree-two vertex. Its sole nonleaf child contributes two
+units, or two children contribute one each. At a gray-free nonsupport
+of degree two the child pays one; at degree at least four, at least
+two children pay a half or more. Only an unpaid degree-three root
+$x$ with a zero thread to $y$ and a half thread to $z$ needs repair.
+Lemma~\ref{lem:offset-threads} gives $k=8$, $xy\notin E(G)$ and
+$yz\in E(G)$. No two such roots have the same $y$: their reversed
+zero threads would force the forbidden edge $yx$. Exempt the at most
+$|M|$ roots with $y\in M$. Otherwise $yz$ is gray. Redirect the
+whole unit of the shorter pair to $x$. Its other root $z$ is a
+gray-positive nonsupport, so no pair is redirected twice. At
+$z\in B$ these redirections use distinct gray neighbors $y$, hence
+there are at most $g$.
+
+At a $B$ root of degree $d$ and gray degree $g$, write $X$ for the
+number of nonleaf children receiving zero and $\ell$ for its leaf
+indicator. The initial zeros and redirections give $X\le4g+1$.
+If $\ell=1$ it has no path pair, so in all cases $X+\ell\le4g+1$.
+Since $\tau\le1/3$, the root and its leaf have at least
+$5\tau g+\tau(d-g-X-\ell)\ge\tau(d-1)\ge2L+2$ units.
+This covers the root's $1+\alpha$ and the additional $\alpha$ at
+its possible leaf. Only $M$, its attached leaves and boundedly
+many exceptional roots and leaves remain. Thread reduction preserves
+the resulting lower bound.
+\end{proof}
+
+\section{Cycles of length at least ten}
+\label{sec:atleast-ten}\label{sec:surplus}\label{sec:ten-complete}
+
+Fix $L\ge3$. All contributions below are measured in units of
+$\alpha$. In this range every null tree is a descending degree-two
+path to $D_L$. Hence $\eta_u\ge a_u$: a gray edge at $u\in D_1$
+cannot reach a null terminal in $D_L$. By \eqref{eq:nominal-deficit},
+a local deficit forces $a_u=0$ and $S_u+\eta_u\le\delta_u+q_u$.
+We omit the subscript $u$ when the tree is clear.
+
+A \emph{full plain branch} from $w\in D_i$ is a descending path
+to $D_L$, with every vertex other than $w$ of degree two.
+Adjoining a paired terminal edge and the null mate's path to its
+root gives a \emph{full paired arm}, of length $2L+1-i$.
+Ending the plain part in $D_{L-1}$ shortens the arm by one.
+Distinct such arms have disjoint interiors; their far roots may
+coincide. The contribution at an incidence whose root lies in $B$
+or is gray-positive may be reduced to $1/3$. The root criterion
+(Lemma~\ref{lem:common-root-budget}) will justify these reductions simultaneously.
+For a gray-positive $D_0$ root, a gray half-edge of weight $L\ge3$
+suffices to meet its remaining demand, including that of its possible leaf.
+
+Reserve one unit at every own incidence from a gray-positive initial
+$u$ to a gray-free nonsupport in $D_0$. This is available since
+\eqref{eq:surplus-recursion} gives $b(u)\ge L-1-\delta_u\ge1$.
+Reserving it reduces available surplus and nominal demand equally.
+At any root paid this way, any number of null incidences may be omitted:
+the single root demand is met. These own contributions remain reserved
+even when other incidences at the same root are exempted.
+
+\subsection{Paths through paired arms}
+
+At a vertex in $D_i$, $i=1,2$, a full paired arm has length
+$A=2L+1-i$. Thus $2A>k-2$, and the return in
+Lemma~\ref{lem:pendant-arm-return} has length exactly $i$.
+
+\begin{lemma}[Two charged branches]
+\label{lem:pendant-parent}\label{lem:ten-complete-two-charges}
+Let $x\in D_0$ be a gray-free degree-three support with unique
+nonleaf child $u\in D_1$, and suppose $g(u)=0$. At least two
+child branches of $u$ do not start full paired arms. If $T_u$
+has a nominal deficit, exactly two branches have positive charge,
+both of charge one, where the charge of a branch is its surplus
+plus the number of its unpaired gray half-edges. All other branches are full and paired, and the
+deficit is one.
+\end{lemma}
+\begin{proof}
+If at most one branch fails to be full and paired, choose its first
+vertex $d$, or any child if all branches are full and paired.
+Lemma~\ref{lem:pendant-arm-return} at $xud$ gives a far root adjacent
+to $d\in D_2$ or to the gray-free root $x$, both impossible.
+
+Charge zero means zero surplus and only paired half-edges, hence
+a full plain branch: a zero-surplus support cannot neighbor a
+degree-two null terminal. In a deficit, the total charge is
+$S+\eta\le2$. The two required positive charges therefore both
+equal one, and \eqref{eq:nominal-deficit} gives deficit one.
+\end{proof}
+
+\begin{lemma}[Arm comparisons]
+\label{lem:two-arms}\label{lem:ten-complete-arms}
+Let $u\in D_1$ have root $x$ and $g(u)=0$.
+\begin{enumerate}
+\item A full paired arm to $y$ and a second full paired arm imply
+that $xy$ is a gray edge. If the second paired arm is shortened by one, the
+same holds unless $L=3$ and the two far roots are adjacent.
+\item If a degree-three child $v\in D_2$ has two full paired arms,
+the own and two far incidences permit a saving of at least one unit.
+For $L\ge4$, $x$ is adjacent to both far roots.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+In (1) the lengths are $2L,2L$ or $2L,2L-1$.
+Lemma~\ref{lem:offset-threads} gives a two-edge $u$--$y$ path,
+except when $L=3$ and the two far roots are adjacent, as stated. Its intermediate
+vertex is $x$, since all other neighbors of $u$ lie in $D_2$.
+
+For (2), each arm has length $2L-1$. Any exterior three-edge
+return to a far root $y$ must be $vuxy$, since $v$ has degree three
+and the other neighbors of $u$ lie in $D_2$. For $L\ge4$ the sum
+bound gives both returns. For $L=3$ the far roots $r,s$ are distinct
+by $C_{10}$-freeness, and Corollary~\ref{cor:offset-equal-sum}
+gives either such a return or two- and four-edge $r$--$s$ paths.
+
+A root edge, or two far roots in $B$, saves $4/3$ units. Otherwise
+one far root lies in $D_0$. Unless a null incidence can be omitted,
+each far root in $D_0$ and all its black children are gray-free.
+The two-edge path must then use the core parent $m$ of the $D_0$
+root, so both roots lie in $D_0$ with parent $m$. The four-edge
+path cannot use $m$ at both ends. Starting through a child puts
+its midpoint in $D_2$, which cannot neighbor $m$ or have two black
+parents. This contradiction supplies the required saving.
+\end{proof}
+
+\begin{lemma}[Leaf returns]
+\label{lem:support-beside-arms}\label{lem:fork-below-support}
+Let $u\in D_1$ have root $x$ and $g(u)=0$.
+\begin{enumerate}
+\item If a child $v$ supports a leaf and every other child
+starts a full paired arm, then $x$ is adjacent to the far root
+of one such arm.
+\item Suppose $u$ supports a leaf, $v\in D_2$ is its child,
+and $d\in D_3$ is a neighbor of $v$. Every neighbor of $v$
+other than $u,d$ starts a full paired arm, with at least one
+such arm. Then $x$ is
+adjacent to the far root of an arm of $v$ not starting at $d$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Apply Lemma~\ref{lem:pendant-arm-return} to $vux$ in (1)
+and $uvd$ in (2). In (1), a root cannot be adjacent to $v\in D_2$.
+In (2), a root cannot reach $d\in D_3$ in two steps, and any
+two-edge path from the gray-free $u$ to a root goes through $x$.
+\end{proof}
+
+\subsection{A bounded family of two-unit trees}
+\label{sec:bounded-two-unit}
+
+Let $\mathcal F$ consist of the $D_1$-trees with $q=2$ such that
+every gray half-edge lies in $D_L$, or lies in $D_{L-1}$ and its
+opposite endpoint belongs to $D_L$.
+
+\begin{lemma}\label{lem:upward}\label{lem:ten-complete-bounded-family}
+For every $L\ge3$, $|\mathcal F|\le |M|c^{L+1}=O_k(1)$.
+\end{lemma}
+\begin{proof}
+Fix $h\in M$ and two roots $x,x'$ of members of $\mathcal F$
+with parent $h$.  A witness between their leaves cannot use $h$
+at both ends, since that gives length four.  An end entering its
+tree reaches $D_L$ after $L+1$ edges: all earlier steps are black,
+except possibly the step from $D_{L-1}$ to $D_L$.  Using $h$ at
+the other end would require at least
+$(L+1)+(L+1)+2>k-1$ edges, by \eqref{eq:core-distance}.
+Both ends therefore enter their trees. The vertices at step $L+1$
+are adjacent, and the preceding $D_{L-1}$ vertices still belong
+to their respective trees. Fix one initial $u$ at $h$. Every other
+tree at $h$ thus meets the ball of radius $(L-2)+3=L+1$ about $u$
+in $G[D]$. The maximum degree of $G[D]$ is less than $c$, so the ball
+contains at most $c^{L+1}$ vertices. The trees are disjoint.
+\end{proof}
+
+\subsection{Leaf certificates and component reserves}
+\label{sec:ten-components}\label{sec:ten-zero-leaves}
+
+A \emph{certificate} consists of two root incidences: one belonging
+to a null mate, and the own incidence of a positive tree with
+nominal contribution one. Their roots must be equal or adjacent.
+If the roots coincide, their common root is a nonsupport: retain
+the unit contribution at the own incidence when the root lies in $D_0$,
+or assign $1/3$ to each incidence when it lies in $B$. If the roots
+are adjacent, they are gray-positive, so both contributions may be
+reduced to $1/3$. Each certificate therefore reduces the total required
+contribution by at least one unit. These reductions use the demands
+at the roots and do not assign any gray half-edge a second time.
+
+A leaf of a closed nonsingleton tree is \emph{certified} if
+one of its null incidences belongs to a certificate in that component.
+
+\begin{lemma}\label{lem:ten-zero-leaf}
+Every such leaf with $q=1$ and $\kappa=0$ is certified.
+\end{lemma}
+\begin{proof}
+We have $a=0$, $S=\delta$ and $\eta=1$.
+If $u$ supports a leaf, $S=1$. Its unique nonleaf child
+cannot be a support by \eqref{eq:subtree-degree-bound}; it
+has gray count two, and zero local reserve forces two
+zero-surplus child subtrees. Exactly one is paired. Applying
+Lemma~\ref{lem:fork-below-support}(2) to the other child gives
+the certificate, including a supported child in $D_3$ when
+$L=4$.
+
+Otherwise $S=0$, and positivity gives at least two children.
+An unpaired supported child is handled by
+Lemma~\ref{lem:support-beside-arms}(1); all other branches
+are plain. Two paired branches use the arm comparison. It remains to consider a full paired arm of length $2L$ starting
+with $up$ and ending at $y$, and a full plain unpaired branch whose
+first two edges are $uv,vw$, with $w\in D_3$. A witness from $p$
+to $w$ cannot start through $u$. It would then either equal $puvw$,
+or its $(2L+2)$-edge tail from $u$ to $w$ would avoid the degree-two
+vertex $v$ and form a $C_k$ with $uvw$. The witness therefore follows
+the paired arm for $2L-1$ edges to $y$, leaving four edges to $w$.
+
+Let $r$ be the last root on these four edges. Since $\dist(w,R)=3$,
+either $r=y$ or $ry$ is an edge. The suffix after $r$ enters the
+closed component of $w$ through a black parent edge $rs$, with
+$s\in D_1$. If $T_s$ were null, reaching $w\in T_u$ would require
+at least $L+1$ edges from $r$. For $L\ge4$ this exceeds four.
+For $L=3$ the fourth edge would join a null terminal to $w$, although
+the unique gray edge at $w$ is unpaired. Thus $T_s$ is positive.
+Its own incidence has nominal contribution one, since $r=y$ has a
+null child or $ry$ is gray. Together with the null incidence at $y$
+it gives a certificate.
+\end{proof}
+
+\begin{lemma}[Component reserve]\label{lem:ten-reserve-normalization}
+For every component $U$, $K_U\ge-|U\cap\mathcal F|$. If $U$ misses
+$\mathcal F$, then $K_U\ge1$ when $U$ has an outlet, and $K_U$
+is at least the number of uncertified leaves when $U$ is a closed
+nonsingleton tree.
+\end{lemma}
+\begin{proof}
+Give a tree a demand of one if it contains an outlet, or if $U$ is a
+closed nonsingleton tree disjoint from $\mathcal F$ and it is an
+uncertified leaf. All other demands are zero.
+Write $\zeta=\delta+(q-1)\le1$, so $\kappa=(L-1)a+S-\zeta$.
+
+First consider a tree whose reserve is below its demand. An outlet
+has $a\ge1$ and $\kappa\ge1$. A negative reserve can only be $-1$,
+with $q=2$ and $a=S=0$, since a support with $a=0$ has a nonleaf
+child of positive surplus. Such a tree cannot be a leaf of a closed
+nonsingleton tree by Lemma~\ref{lem:pendant-parent}.
+The remaining possibility is an uncertified leaf with $\kappa=0$.
+By Lemma~\ref{lem:ten-zero-leaf} it has $q=2$, hence $a=0$ and $S=1$.
+
+Outside $\mathcal F$, either shortfall marks one gray edge $vt$,
+where $L=3$, $v\in D_2$ is a degree-three support in the deficient
+tree, and $t\in D_1\cup D_2$. Indeed, for a negative reserve all
+branches have zero surplus. At the deficient leaf, $S+\eta=2$,
+so Lemma~\ref{lem:pendant-parent} gives a surplus-one paired branch
+and a zero-surplus unpaired branch. Paired edges meet null terminals
+in $D_L$. In both cases a gray edge violating the condition of
+$\mathcal F$ must therefore lie on a zero-surplus branch. By
+Corollary~\ref{cor:zero-surplus}, this branch is the indicated
+support and its leaf. Charge the mark at $t$.
+
+Each vertex receiving $r>0$ marks contributes at least $r+1$
+to $2a+S$. At the initial this follows from $2a\ge2r$.
+A marked child $t\in D_2$ is a nonsupport of degree at least three,
+since it neighbors a degree-three support. With $g=g(t)\ge r$,
+\eqref{eq:surplus-recursion} gives
+$b(t)=2g-1+\sum_{w\in\mathcal C(t)}(2g(w)-1)\ge r+1$:
+when $g=1$ there is a nonleaf child. Hence $\kappa=2a+S-\zeta$
+covers all marks. At an outlet its unmarked half-edge at the initial
+contributes two further units, so the outlet demand is covered as well.
+
+Only a marked leaf with $\kappa=1$ could lack its own unit: it
+receives a single mark since $\eta=1$. Equality above forces
+$\zeta=1$, and the marked vertex $t\in D_i$ contributes exactly
+two to $2a+S$. If $i=1$, then $a=1$ and $S=0$. If $i=2$, then
+$a=0$, $b(t)=2$, and $t$ has one gray edge and one degree-two child.
+In either case every edge at $t$ except its marked edge $tv$ and its
+parent edge $td$ starts a full paired arm. Apply
+Lemma~\ref{lem:pendant-arm-return} to $vtd$. An arm's far root
+cannot lie within $i\le2$ steps of $v$ avoiding $t$: the only
+possible root there is the deficient tree's two-unit root, which
+has no null child. Thus $d$ reaches a far root $y$ in $i$ steps.
+If $i=1$ this gives $dy$; if $i=2$ the gray-free initial $d$
+must go through its own root. The resulting edge between roots
+excludes $q=2$ and certifies this leaf.
+
+Every shortfall outside $\mathcal F$ has now been counted once at a
+tree whose reserve covers all its marks and its own demand. A tree
+in $\mathcal F$ can fall short by at most one. Summing proves the
+three assertions.
+\end{proof}
+
+By \eqref{eq:component-surplus}, a component meeting $\mathcal F$
+in $f\ge1$ trees has nominal deficit at most $f+2\le3f$. Exempt
+incident roots until their unreserved contributions cover this deficit.
+At most $3|\mathcal F|$ roots and their possible leaves are exempt.
+
+\subsection{Weight assignment for nontrivial components}
+
+\begin{proposition}[Weight assignment for nontrivial components]
+\label{prop:ten-nontrivial-components}
+The surplus of every nontrivial component disjoint from $\mathcal F$
+meets its nominal contributions after certificate reductions.
+Every incidence at $B$ receives at least $1/3$, and every own
+contribution at a gray-free $D_0$ root is retained in full.
+\end{proposition}
+\begin{proof}
+By \eqref{eq:component-surplus} and
+Lemma~\ref{lem:ten-reserve-normalization}, only closed trees with
+$K_U\in\{0,1\}$ have a deficit, of $2-K_U$ units. Each has at least two leaves, of which at most $K_U$ are
+uncertified. Choose certificates from $2-K_U$ distinct leaves.
+
+Group the certificates by their own incidence.
+Figure~\ref{fig:shared-certificates} illustrates a group of size two. A group of size
+$m\le2$ uses one own incidence and $m$ distinct null incidences.
+Different groups use disjoint incidences. If the own root is gray-free
+in $D_0$, all roots in its group coincide. Retaining the own unit
+meets the full demand at this nonsupport root and saves $m$ units.
+Otherwise every root in the group lies in $B$ or has a gray edge.
+Assigning $1/3$ at each incidence saves $2(m+1)/3\ge m$ units.
+The groups together cover the deficit.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+  \begin{scope}
+    \node[cs root,label=above:{$r\in D_0$}] (r) at (2,1.18) {};
+    \node[cs vertex,label=below:{$s_1$}] (s1) at (.25,0) {};
+    \node[cs vertex,label=below:{$u$}] (u) at (2,0) {};
+    \node[cs vertex,label=below:{$s_2$}] (s2) at (3.75,0) {};
+    \draw[cs black] (s1)--node[above left,inner sep=1.4pt] {$0$} (r);
+    \draw[cs black] (u)--node[right,inner sep=2.7pt] {$1$} (r);
+    \draw[cs black] (s2)--node[above right,inner sep=1.4pt] {$0$} (r);
+    \node at (2,-.79) {(a) One gray-free root};
+  \end{scope}
+  \begin{scope}[xshift=6.15cm]
+    \node[cs root,label=above:{$y_1$}] (y1) at (.25,1.18) {};
+    \node[cs root,label=above:{$r$}] (r) at (2,1.18) {};
+    \node[cs root,label=above:{$y_2$}] (y2) at (3.75,1.18) {};
+    \node[cs vertex,label=below:{$s_1$}] (s1) at (.25,0) {};
+    \node[cs vertex,label=below:{$u$}] (u) at (2,0) {};
+    \node[cs vertex,label=below:{$s_2$}] (s2) at (3.75,0) {};
+    \draw[cs gray] (y1)--(r)--(y2);
+    \foreach \a/\b in {s1/y1,u/r,s2/y2}
+      \draw[cs black] (\a)--node[right,inner sep=2.7pt] {$1/3$} (\b);
+    \node at (2,-.79) {(b) Adjacent roots};
+  \end{scope}
+\end{tikzpicture}
+\caption{Two certificates sharing the own incidence at $u$. The vertices
+$s_1,s_2$ are the initials of null mates belonging to distinct leaves of $J$. The numbers
+give the assigned contributions in units of $\alpha$. In (a), the unit
+at $ur$ meets the demand at the common root. In (b), the gray edges
+$ry_1,ry_2$ allow all three incidences to be reduced to one third.
+In each example the total falls from three units to one.}
+\label{fig:shared-certificates}
+\end{figure}
+
+\subsection{Singleton components}
+\label{sec:ten-singletons}
+
+\begin{lemma}[Singleton components]\label{lem:ten-singletons}
+Every singleton disjoint from $\mathcal F$ meets its prescribed
+contributions after the allowed reductions, apart from a shortened
+path and its null mate, which use the path-pair rule.
+\end{lemma}
+\begin{proof}
+A deficient singleton is closed and loopless. All gray ends meet
+degree-two null terminals in $D_L$, so they lie in $D_{L-1}\cup D_L$.
+Thus $a=0$, $q=1$ by exclusion of $\mathcal F$, and
+$S=K+\delta\le2$. A child branch with one gray end is a degree-two
+chain by Lemma~\ref{lem:one-gray}, since a support cannot meet a null
+terminal. Such a branch is full or shortened by one.
+
+For a nonsupport child $v\in D_2$, let $t(v)$ count the edges other
+than its parent edge that do not start full paired arms. Then
+\[
+ b(v)\ge d_G(v)-2+t(v).
+\]
+Indeed, after subtracting $d_G(v)-2$ in \eqref{eq:surplus-recursion},
+each gray edge at $v$ contributes $h(v)-1\ge1$ and each child $w$
+contributes $b(w)+g(T_w)-1\ge0$. The latter vanishes exactly on
+a full arm, by Corollary~\ref{cor:zero-surplus}.
+
+If $u$ is a nonsupport, $S=K$. For $K=0$ there are at least two
+full arms by positivity. Lemma~\ref{lem:two-arms}(1) joins the own
+root to both far roots, saving two units even if the far roots
+coincide. For $K=1$, all children but one start full arms. The
+remaining child $v$ has $b(v)=1$. If it supports a leaf, use
+Lemma~\ref{lem:support-beside-arms}(1). If it has degree at least
+three and is a nonsupport, the inequality gives two full arms
+at $v$, so Lemma~\ref{lem:two-arms}(2) saves one unit. If it has
+degree two, either its forward edge is gray or its only child $w$
+gives $1=b(v)=b(w)+g(T_w)-1\ge2(g(T_w)-1)$. In both cases its
+branch has one gray end and is shortened by one. With a second arm
+use Lemma~\ref{lem:two-arms}(1); alone it gives the stated path pair.
+
+If $u$ supports a leaf, every nonleaf child $v$ has degree at least
+three. It cannot be a support: then $g(v)=0$ and adjacent supports
+have degree at least four, so at least two nonleaf children give
+$b(v)\ge4$ by \eqref{eq:subtree-degree-bound}. For $K=0$ the
+budget $S=1$ and the inequality give a unique child with two full
+arms. Apply Lemma~\ref{lem:fork-below-support}(2) with each first
+vertex as $d$ in turn; the two root adjacencies save two units.
+For $K=1$, choose any nonleaf child $v$. Since $b(v)\le2$, at most
+one forward edge at $v$ fails to start a full arm. Let $vd$ be
+that edge if present, and any forward edge otherwise. Here
+$d\in D_3$: a gray edge at $v$ can occur only for $L=3$ and
+then meets a null terminal in $D_3$. The remaining directions
+include a full arm, and the same lemma gives the required saving.
+\end{proof}
+
+\begin{theorem}\label{thm:atleast-ten}\label{thm:ten-lower}
+For every fixed even $k\ge10$, there is a constant $C_k$ such
+that every $C_k$-saturated graph $G$ satisfies
+\[
+ e(G)\ge\frac{k-3}{k-4}|V(G)|-C_k.
+\]
+Consequently $\operatorname{sat}(n,C_k)=\frac{k-3}{k-4}n+O_k(1)$.
+\end{theorem}
+\begin{proof}
+Set aside the path pairs of Section~\ref{sec:root-budgets}, and choose
+the bounded exceptional set of roots for components meeting $\mathcal F$.
+The component reserve bound and the nontrivial-component and
+singleton lemmas supply the required contributions from all remaining
+components, using disjoint surpluses.
+
+At a gray-free $D_0$ root, a nominal contribution of one was reduced
+only when a certificate or a reserved own contribution gave an
+assignment meeting its whole demand. All other incidences retain their
+nominal contributions, and all incidences at $B$ outside the path
+pairs retain at least $1/3$. A gray half-edge retains all $L$ units,
+so it pays any gray-positive $D_0$ root and its possible leaf, and
+at $B$ it exceeds $5\tau=5/3$. Lemma~\ref{lem:common-root-budget} proves the
+lower bound, including the passage back through thread reduction.
+The upper bound \eqref{eq:FK} completes the proof.
+\end{proof}
+
+\section{Cycles of length eight}
+\label{sec:eight-complete}\label{k8p:sec:k8-complete}
+
+Throughout this section $c=50$ and $\alpha=1/4$.
+Contributions are measured in units of $\alpha$. We prove $e(G)\ge5v(G)/4-O(1)$ using the
+decomposition of Proposition~\ref{lem:common-decomposition}.
+Write $P_j(x,y)$ to assert the existence of a simple $x$--$y$
+path of length $j$; a $P_j(x,y)$ means any such path.
+A packing argument lets each
+remaining component meet its own root requirements.
+
+\subsection{Root demands and available weight}
+\label{k8p:sec:k8-fixed-components}
+
+Choose the black parent of each $D_1$ vertex in $B$ if possible.
+Among $D_0$ parents prefer any vertex other than a degree-three
+support. Fix the resulting reference forest. No gray-free $D_0$
+root has a two-edge path to $B$: the middle vertex would have to
+be its black child, and would have chosen a parent in $B$.
+For $x\in D_0$, write $m_x\in M$ for its black parent, called its
+core parent. We use the component totals of
+Proposition~\ref{prop:component-surplus}, writing $\nu=\mu_U$ and
+$o=o_U$. A component is ordinary if all its positive trees are
+ordinary. Otherwise it is a two-unit component. A $D_0$ root and
+its possible leaf need one or two units beyond their black weights;
+the corresponding demand at a $B$ root is five or six.
+
+A root is \emph{settled} if its full required contribution,
+including that of its leaf when present, has been assigned,
+or if that root and its leaf have been declared exceptional.
+A \emph{pending} root is an unsettled gray-free nonsupport in $D_0$.
+Each pending root therefore needs one unit in total, even if it
+has several incidences. An incidence has a \emph{reduced requirement} if its root is
+exceptional or is settled outside the component in $D_0$ (zero units),
+or if its root is nonexceptional in $B$ ($1/3$ of a unit). Settlement
+outside a component requires a completed assignment or an exemption.
+
+\subsection{Local trees and the exceptional family}
+\label{k8p:sec:k8-local-foundation}
+Corollary~\ref{cor:zero-surplus} gives the two null types for $L=2$.
+A plain null $P$ consists of a degree-two initial and its degree-two
+child. A supported null $S$ consists of a degree-three initial and
+its leaf. The unique gray half-edge lies at the child of $P$ or the
+initial of $S$. By the leaf restrictions, $S$ cannot meet either
+null type along this edge. Thus a component without a positive tree
+consists of a plain-null pair or a supported null with a root outlet.
+
+For a positive initial with $p$ nonleaf children, let $h_i$ be
+the gray count at child $i$ and put $t=\sum_i(h_i-1)$.
+Each child lies in $D_2$, so $b(v_i)=h_i-1$ and $S_u=t$.
+Equations \eqref{eq:surplus-recursion} and \eqref{eq:nominal-deficit}
+give
+\[
+ b(u)=2a+p+2t-1-\delta,\qquad \kappa_u=a+t-\delta-I_2(u).
+\]
+At a support each nonleaf child has degree at least three, so
+$h_i\ge2$ and $t\ge p$. An ordinary initial therefore has
+nonnegative reserve: when $\delta=1$ and $a=0$ it has a nonleaf
+child. At reserve zero,
+$a+t=\delta$. If $\delta=0$, positivity requires at least two
+degree-two children: this is a plain star. If $\delta=1$, the
+choice $a=1$ gives a supported null, leaving $a=0$, $p=t=1$:
+a binary pendant with one degree-three child. A binary child has degree three.
+An edge to a positive tree is a positive outlet.
+
+A first-layer neighbor of a two-unit initial with root $z$ is
+\emph{anchored} if its own root neighbors $m_z$.
+
+\begin{lemma}[The exceptional family of two-unit trees]\label{k8p:lem:k8-full-exception-family}
+There are at most $Q|M|$ two-unit trees, where $Q=115298$, such that
+for their initial vertex $u$, with root $z$ and core parent $m_z$,
+the set $A_u=N(u)\setminus\{z\}$ lies in $D$ and every vertex
+of $A_u$ is at distance at least three from $m_z$.
+Call this family $\mathcal F$.
+Every positive layer component meeting $\mathcal F$ admits the
+required assignment after at most $3|\mathcal F|$ roots and
+their leaves are declared exceptional. Outside these components,
+every local reserve is nonnegative. A two-unit initial
+with $A_u\subseteq D$ has a neighbor in $D_1$ at distance two
+from $m_z$. In a closed component that neighbor's black root
+is adjacent to $m_z$.
+\end{lemma}
+\begin{proof}
+Fix $m=m_z$ and consider members of $\mathcal F$. A witness
+between the leaves at distinct roots with
+parent $m$ cannot use $m$ at both ends. Using it at just one end
+would reach the opposite $A$ set in two steps. Thus both ends
+enter their respective $A$ sets at step three, and the two entries
+are adjacent. For fixed $u$ the initials counted at $m$ therefore all
+lie within three steps of $u$ in $G[D]$. The maximum degree there is $49$ or less,
+so there are at most $Q=1+49(1+48+48^2)$ initials per parent.
+
+Outside $\mathcal F$, either $u$ has a root outlet or some
+$v\in A_u$ is at distance two from $m$. In the latter case
+$v\in D_1$, since $D_2$ is at distance at least three from $M$.
+In a closed component the middle vertex of this two-edge path
+is the black root of $v$. In both cases $u$ has $a\ge1$ and no leaf. Thus
+$\kappa=a+t-1\ge0$, with equality precisely at $(a,t)=(1,0)$.
+At reserve one the possibilities are $(1,1)$ and $(2,0)$. Each negative reserve inside
+$\mathcal F$ is at least $-1$. A component containing $f\ge1$
+members has deficit at most $2+f\le3f$. Declare at most $3f$ roots and their leaves exceptional, until
+the remaining nominal demand is at most the available surplus
+or vanishes. Assign the prescribed weight to all remaining
+incidences.
+\end{proof}
+
+Suppose $aub$ is a two-edge path with $u\in D_1$, $a$ has a leaf $q\ne b$, and each neighbor of $u$
+other than $a,b$ is a degree-two child whose other neighbor lies in
+$D_2$. Removing $q$ from a witness to $b$ gives a six-edge $a$--$b$
+path through $u$, since otherwise $aub$ closes a $C_8$. Any segment
+leaving $u$ through one of these children takes at least four steps
+to reach $R$ and five to reach $M$. In particular, if the only other
+neighbor of $a$ besides $q,u$ is its core parent, the path starts
+$au$: approaching $a$ through that parent would already take six
+steps from $u$.
+
+\begin{lemma}[Components with gray edges to roots]
+\label{k8p:lem:k8-root-outlet-priority}\label{k8pr:root-split}
+Every positive component outside $\mathcal F$ with a root outlet
+meets its nominal demand. A supported null with a root outlet can
+pay its own incidence while leaving one unit at the outlet root.
+After these assignments every gray-positive $D_0$ root is settled.
+\end{lemma}
+\begin{proof}
+By \eqref{eq:component-surplus}, a deficient positive component
+with an outlet would have $K_U=\nu=0$ and a unique outlet $uw$.
+Only a two-unit initial can have this outlet: a zero-reserve
+ordinary initial has no gray edge, a plain null has none at its
+initial, and a supported null with a root outlet is a separate
+component. Thus $u$ has one gray edge and all its children have
+degree two. Their other neighbors lie in $D_2$. Indeed, a
+first-layer end of such a gray edge can be neither a null nor an
+ordinary zero-reserve initial; a different two-unit initial has
+no outlet and, outside $\mathcal F$, uses its only gray edge in
+$D_1$.
+
+Write $z$ for the degree-three support parent of $u$. Since the
+alternative parent $w$ was available, our choice makes $w$ another
+degree-three support in $D_0$. Each of $z,w$ neighbors only $u$,
+its leaf and its core parent. Apply the preceding observation to
+$zuw$. The six-edge path starts $zu$ and must end $m_w w$.
+Between them it takes at least five edges from $u$ to $m_w$,
+a contradiction.
+
+For a supported null $s$ with black root $x$ and gray root neighbor
+$w$, give $x$ one of the two units on the $w$-side of $sw$.
+Both roots are nonsupports since $s$ is a degree-three support.
+Thus a gray-positive $D_0$ nonsupport retains at least one gray
+unit and a gray-positive support retains both units of an unsplit
+gray half-edge.
+\end{proof}
+
+\subsection{Counting exceptional roots by first-root paths}
+\label{k8p:sec:k8-terminal-profiles}
+
+A first-root path starts in a layer component, has all its internal
+vertices there, and ends at a root. Its profile records pairs
+$(x,j)$ of a root and the length of such a path, not graph distance.
+
+\begin{lemma}[First roots of short paths]\label{lem:short-first-roots}
+Consider terminals in closed layer components after the root-outlet
+assignments. Suppose each has at most $t$ distinct first roots at
+length five and at most $h$ other selected terminals within distance
+seven in $G[D]$. Let $A$ be the set of its first roots through length
+two. Assume $1\le |A|\le p$, all its members occur at length two
+and are pending with one common core parent $m$. Put $C=h+48p+2t+1$.
+\begin{enumerate}
+\item If no first root occurs at length three, a set of at most
+$pC|M|$ roots meets every such $A$.
+\item Suppose $A=\{r\}$, there is at most one length-three first
+root, it belongs to $B$ if present, and every length-four first root
+lies in $D_0$. Then at most $7C|M|$ distinct roots $r$ occur.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+A two-edge path between distinct gray-free $D_0$ roots requires a
+common core parent, since they cannot share a black child. For fixed
+$m$, join two such roots at $m$ if they have a three-edge path.
+It has the form $rabs$ with $a,b$ black children: they cannot both
+be $m$, and $M$ has no neighbor in $D_1$. Two distinct neighbors
+$s,s'$ of $r$ reached through different children give a six-edge
+$s$--$s'$ path through $r$, since each child has a unique black root.
+The edges $s'm,ms$ would close a $C_8$. Thus all neighbors of $r$
+are reached through a single child whenever there are at least two.
+That child has at most 48 neighbors besides $r$, so this graph has
+maximum degree at most~48.
+
+Fix one class and one parent $m$. Take a maximal family of terminals
+with pairwise disjoint sets $A$. Their union meets every eligible set
+at $m$. Discard pairs within distance seven in $G[D]$, and consider a
+seven-edge witness for each other pair. Its two first-root lengths
+are at least two. Lengths $2,2$ give an edge of the preceding graph. Since the sets $A$ are disjoint, each
+terminal has at most $48p$ such partners. Lengths $2,4$
+require a gray edge at a pending root. For lengths $2,5$ the two exits
+coincide. Orient such pairs from the length-five end; disjointness of
+the sets $A$ gives outdegree at most $t$. Discard the $2,2$ and $2,5$
+pairs as well. No pair survives in (1).
+
+In (2), lengths $2,3$ require a forbidden two-edge path from a
+pending root to $B$, and lengths $3,4$ would identify a root in $B$
+with one in $D_0$. Thus a surviving pair has lengths $3,3$ and
+adjacent exits in $B$. Eight pairwise surviving terminals would give
+eight distinct pairwise adjacent roots in $B$, hence a $C_8$.
+
+In any subfamily of $n$ terminals at most $(C-1)n/2$ pairs were
+discarded. Repeatedly choosing a terminal incident with at most $C-1$
+such pairs and removing it and its discarded neighbors gives a
+pairwise surviving subfamily of at least a $1/C$ fraction of the
+original size. Its size is at most one in (1) and seven in (2).
+The asserted bounds follow.
+\end{proof}
+
+Take $p=2$, $h=\sum_{j=1}^7 49^j$ and $t=49^5$, using the layer
+degree bound. Before either profile class is exempted, choose a hitting set $E_0$
+from (1) and let $E_1$ contain the roots in (2).
+Then $|E_0|+|E_1|\le9C|M|$. Exempt these roots. In particular
+every eligible one-element exit set in (1) meets $E_0$.
+
+Consider a degree-three support $s\in D_1$ in a closed
+component whose neighbors are its own root $x$, its leaf, and a
+vertex of $D_2$. Its leaf has the required profile. Its root $x$ is a nonsupport. If $x\in D_0$, it is already settled
+by Lemma~\ref{k8pr:root-split} or is exempt in $E_0$ whenever it
+was still pending. The incidence therefore requires zero in $D_0$
+and at most $1/3$ in $B$.
+
+\subsection{Four-edge paths between pending roots}
+
+\begin{lemma}[Anchored supported nulls]\label{lem:anchored-core-return}
+Let $u$ be a two-unit initial in an unassigned closed component $U$ outside
+$\mathcal F$, with root $z$ and $m=m_z$. If any anchored supported
+null has a pending root, all such pending roots coincide at a vertex
+$r$, and $U$ has an additional incidence there. Consequently one can save a unit if
+there is an anchored supported null. If $K_U=0$, all roots of anchored supported
+nulls at $u$ are already settled outside $U$.
+\end{lemma}
+\begin{proof}
+An anchored supported null $a$ has a nonsupport root $r\in D_0$
+adjacent to $m$. If $r$ is pending, the edge $mr$ is their only path of length at most three.
+A longer path must enter $r$ through a black child in $D_1$.
+A two-edge path would join that child to $m$, and a three-edge
+path would give the child's component a gray root outlet, settling $r$.
+
+The leaf of $z$ forces a five-edge $u$--$m$ path $Q$ avoiding $z$:
+a witness to $m$ starts through $z,u$. Likewise the leaf of $a$
+forces a five-edge $u$--$r$ path avoiding $a$. Neither path can
+use the other support, since this would start a two-edge branch
+from $u$ and leave three edges between $r$ and $m$. Each path
+must contain the other endpoint of $rm$, or the three-edge route
+through the other support closes a $C_8$. Since $U$ is closed,
+neither $r$ nor $m$ neighbors $u$, so both paths end along $rm$.
+
+Fix $Q$. Each pending root of an anchored supported null must be its penultimate vertex
+$r$. The four-edge prefix to $r$ ends through a different black
+child $j$. Before $j$ it stays in $U$: its only possible earlier
+root would occur at step two, and its edge to $j$ would be a gray
+root outlet settling $r$. Paying this repeated root once saves a
+unit. When $K_U=0$, $ua$ is the only gray edge at $u$; each child
+is degree two with its other neighbor in $D_2$, as in
+Lemma~\ref{k8pr:root-split}. The four-edge prefix to $m$ of the
+second path starts through such a child, leaving only two edges
+from $D_2$ to $m$. Hence $r$ cannot be pending.
+\end{proof}
+
+\begin{lemma}\label{lem:four-pending}
+After exempting $E_0$ and assigning the components that meet their
+nominal demands, no four-edge path joins distinct pending roots
+with the same core parent.
+\end{lemma}
+\begin{proof}
+First assign all components meeting their nominal demands. Consider
+a path $r a w b s$ between pending roots with $m_r=m_s=m$.
+Each of $a,b$ is $m$ or a black child in $D_1$. If $a=m$, then
+$b\in D_1$, $w\in R$ and $wb$ is a gray root outlet, whose
+component would have settled $s$. The same applies if $b=m$ or
+$w\in R$. Hence $a,w,b$ lie in one layer component $U$.
+A pair of null trees has only its five-edge thread. In a four-edge
+path pair the only first roots from its middle through length three
+are $r,s$ at length two, so $E_0$ meets $\{r,s\}$.
+Every other component assigned at this stage settles the pending
+roots at its ordinary incidences. Thus $U$ is a closed tree with $K_U\le1$.
+
+The ordinary initials at $a,b$ have pending roots. A supported
+null at either can meet $w$ only in $D_1$, and an ordinary
+zero-reserve positive initial there must be plain: the leaf of a
+supported null meeting $D_2$, or of a binary pendant, puts its root
+in $E_0$. In particular a gray edge at either initial is incident
+with a supported null or consumes a unit of reserve there.
+
+If $w\in D_2$, at least one of $aw,bw$ is gray, so exactly one
+is gray and its initial consumes the available unit. The black
+parent is plain, making $w$ a degree-two child. Its gray neighbor
+is then a nonsupport of reserve one with a single gray edge. Both
+initials neighbor only their own roots and vertices of $D_2$.
+The first roots from $w$ through length three are precisely $r,s$
+at length two, contrary to $E_0$.
+
+If $w\in D_1$, both edges are gray and at least one of $a,b$ is
+a supported null, since $K_U\le1$. Thus $w$ is a nonsupport.
+Its two gray edges force it to be a two-unit initial of reserve
+one with $(a,t)=(2,0)$. Both $a,b$ are then supported nulls.
+One is anchored by exclusion of $\mathcal F$, so their common core
+parent anchors both. Their distinct pending roots contradict
+Lemma~\ref{lem:anchored-core-return}.
+\end{proof}
+
+\begin{lemma}[Root sets at plain nulls]\label{lem:far-arm-hitting}
+Let $cb$ be a plain null with pending root $y$ at $c$ in an
+unassigned closed component. Suppose the other neighbor of $b$
+lies in $D_2$. Let $S$ be the
+set of first roots reached from $b$ in at most four steps.
+One can exempt $O(|M|)$ further roots so that either $S$ contains
+an exempt root or $y$ is also a length-four first root from $b$.
+Every exit in $S$ ends at a black incidence of this component.
+The length-four exit gives a second incidence at $y$. Thus either
+alternative saves at least one unit.
+\end{lemma}
+\begin{proof}
+Omit a null if a length-four exit reaches $y$: its last child differs
+from the degree-two vertex $c$. For each $m=m_y$ take a maximal family
+with pairwise disjoint $S_i$, of size $n$. Compare $c_i,b_j$ for
+$i\ne j$. Only $O(n)$ pairs are within seven layer steps, since the
+$b_j$ are distinct and layer degrees are bounded. All other witnesses
+pass through roots. From $c_i$ the exit lengths are one (at $y_i$)
+or at least four; from $b_j$ the only exit through length two is
+$y_j$ at two. Lengths $1,2$ contradict Lemma~\ref{lem:four-pending};
+$1,5$ and $4,2$ require a root edge at a pending root; $4,3$ and
+$5,2$ identify members of disjoint $S_i,S_j$. Lengths $1,6$ allow
+at most $49^6$ choices of $y_i$ per $j$.
+
+It remains to count lengths $1,d$ with $d\in\{3,4\}$. Write $x$ for
+the exit from $b_j$. If $x=y_j$, then $d=3$ and the three-edge path bound
+in Lemma~\ref{lem:short-first-roots} gives at most 48 choices of $i$.
+Otherwise prepending $y_jc_jb_j$ to the exit gives a $(d+2)$-edge
+path to $x$ with interior in $D$. The middle path from $y_i$ to $x$ has $6-d$ edges. If it
+started through $m$, replacing $y_i$ by $y_j$ would close a cycle
+of length $(d+2)+(6-d)=8$, as shown for both values of $d$
+in Figure~\ref{fig:plain-null-rerouting}. Indeed $m$ has no layer neighbor, and
+$y_j$ has no root neighbor. Thus the middle path starts at a black
+child of $y_i$. This child has no other root neighbor, since its
+component would then have settled $y_i$. Hence $d=3$ and both
+interior vertices lie in $D$. For fixed $j,x$ any two such paths
+to different $y_i$ intersect internally, or their union closes a
+$C_8$ through $m$. Fixing one path places all these $y_i$ within
+two bounded-degree steps of its interior. This gives $O(n)$ pairs,
+since each $b_j$ has boundedly many exits.
+
+Thus $n(n-1)=O(n)$. Each $S_i$ has bounded size, so their union
+over all parents is an $O(|M|)$-set $E_2$ meeting every eligible
+set. Exempt its roots and their possible leaves.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  x=1cm,y=1cm,font=\small,
+  dot/.style={circle,draw=black,fill=black,inner sep=0pt,minimum size=3.3pt},
+  terminal/.style={circle,draw=black,fill=white,inner sep=0pt,
+                   minimum size=4.5pt,line width=.8pt},
+  cycle edge/.style={draw=black,line width=1pt,line join=round}
+]
+  \foreach \shiftx/\dlen/\sumlabel in {0/3/{5+3=8},5.8/4/{6+2=8}} {
+    \begin{scope}[xshift=\shiftx cm]
+      \coordinate (ci) at (-1.64,0);
+      \coordinate (yi) at (-.82,0);
+      \coordinate (m)  at (0,0);
+      \coordinate (yj) at (0,-.8);
+      \coordinate (cj) at (.62,-1.34);
+      \coordinate (bj) at (1.68,-1.34);
+      \coordinate (v1) at (2.30,-.8);
+      \coordinate (v2) at (2.30,0);
+      \coordinate (v3) at (1.68,.54);
+      \coordinate (v4) at (.62,.54);
+
+      \draw[line width=.45pt] (ci)--(yi)--(m);
+      \draw[cycle edge] (m)--(yj)--(cj)--(bj)--(v1)--(v2)--(v3)--(v4)--cycle;
+      \foreach \p in {yi,m,yj,cj,v1,v2,v3,v4} \node[dot] at (\p) {};
+      \foreach \p in {ci,bj} \node[terminal] at (\p) {};
+      \node[above=2pt] at (ci) {$c_i$};
+      \node[above=2pt] at (yi) {$y_i$};
+      \node[above left=0pt] at (m) {$m$};
+      \node[left=2pt] at (yj) {$y_j$};
+      \node[below=2pt] at (cj) {$c_j$};
+      \node[below=2pt] at (bj) {$b_j$};
+      \ifnum\dlen=3
+        \node[above=2pt] at (v3) {$x$};
+      \else
+        \node[above=2pt] at (v4) {$x$};
+      \fi
+      \node at (1.15,-.40) {$\sumlabel$};
+      \node at (.35,-2.06) {$d=\dlen$};
+    \end{scope}
+  }
+\end{tikzpicture}
+\caption{Why a seven-edge $c_i$--$b_j$ witness cannot start along the thin
+branch $c_i y_i m$ in the case $x\ne y_j$. Follow the witness from $m$
+through $x$ to $b_j$ and close it along $b_j c_j y_j m$. The bold cycle
+splits at $x,y_j$ into paths of lengths $d+2$ and $6-d$.}
+\label{fig:plain-null-rerouting}
+\end{figure}
+
+\subsection{Plain and pendant leaves}
+\label{k8p:sec:weak-leaf-certificate-integration}
+
+A leaf part consists of the positive tree at a leaf of $J$ and its
+null mates. Distinct leaf parts have disjoint incidences. A
+zero-reserve plain leaf has own incidence $uz$, paired arms
+$ua_i b_i c_i y_i$, and one open child $d$ whose gray edge $dw$
+leads to another positive tree. Its far incidences are $c_i y_i$.
+Figure~\ref{fig:eight-leaf-parts} compares this configuration with a
+binary pendant and shows the alternative incidence used in
+Lemma~\ref{lem:pendant-leaf-incidences}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+  \begin{scope}
+    \node[cs root,label=above:$z$] (lz) at (0,1.62) {};
+    \node[cs vertex,label=left:$u$] (lu) at (0,.82) {};
+    \node[cs vertex,label=above:$a$] (la) at (1.05,0) {};
+    \node[cs vertex,label=above:$b$] (lb) at (2.18,0) {};
+    \node[cs vertex,label=right:$c$] (lc) at (3.22,.82) {};
+    \node[cs root,label=above:$y$] (ly) at (3.22,1.62) {};
+    \node[cs vertex,label=below:$d$] (ld) at (-.36,-.13) {};
+    \node[cs vertex,label=below:$w$] (lw) at (-1.32,-.13) {};
+    \draw[cs black] (lz)--(lu)--(la) (lu)--(ld) (lb)--(lc);
+    \draw[cs gray] (la)--(lb) (ld)--(lw);
+    \draw[cs black,line width=1.15pt] (lc)--(ly);
+    \node at (.98,-1.02) {(a) Plain leaf};
+  \end{scope}
+  \begin{scope}[xshift=6.0cm]
+    \node[cs root,label=above:$z$] (pz) at (0,1.62) {};
+    \node[cs vertex,label=above right:$u$] (pu) at (0,.82) {};
+    \node[cs vertex,label=left:$q$] (pq) at (-.82,.82) {};
+    \node[cs vertex,label=below left:$v$] (pv) at (.95,-.04) {};
+    \node[cs vertex,label=above:$b$] (pb) at (2.00,.12) {};
+    \node[cs vertex,label=left:$c$] (pc) at (2.93,.82) {};
+    \node[cs root,label=above:$y$] (py) at (2.93,1.62) {};
+    \node[cs vertex,label=below:$w$] (pw) at (1.75,-.48) {};
+    \node[cs vertex,label=right:$j$] (pj) at (3.72,.22) {};
+    \draw[cs black] (pz)--(pu)--(pv) (pu)--(pq) (pb)--(pc);
+    \draw[cs gray] (pv)--(pb) (pv)--(pw);
+    \draw[cs black,line width=1.15pt] (pc)--(py);
+    \draw[cs path] (pw)--(pj)--(py);
+    \node at (1.48,-1.02) {(b) Binary pendant leaf};
+  \end{scope}
+\end{tikzpicture}
+\caption{Two ordinary leaf parts with the open gray edge ending at $w\in D_2$.
+In (a), $uabcy$ is a full arm and $dw$ is the open gray edge.
+In (b), $q$ is a leaf of $u$, $vbcy$ is the plain null branch,
+and $vw$ is the open gray edge. The bold edge is the far incidence
+$cy$ in each panel. When $y$ is pending in (b), the dotted path
+$wjy$ reaches $y$ through a different incidence $jy$, with $j\ne c$.}
+\label{fig:eight-leaf-parts}
+\end{figure}
+
+For initials whose nonroot neighbors all lie in $D_2$, a full arm
+with gray-free root $y_i$ and any other full arm with far root
+$y_j$ give both a two- and a four-edge $y_i$--$y_j$ path. Indeed the
+only possible two-edge return from $u$ to $y_i$ avoiding the arm
+interiors would use $zy_i$, since the other neighbors of $u$ lie
+in $D_2$. Apply Corollary~\ref{cor:offset-equal-sum} to the two
+four-edge arms. Their far roots are distinct, or they form a $C_8$.
+
+\begin{lemma}[A saving at a full arm]\label{k8p:lem:weak-leaf-slots}
+In a closed component suppose the nonroot branches of an initial
+$u$ are full arms, with at most one additional neighbor $d\in D_2$.
+If there is at least one arm, the component has an incidence of zero
+cost or two $B$ incidences. These incidences can be chosen at
+$u$ and its arms when $d$ is absent or has degree two with its other
+neighbor in $D_2$.
+\end{lemma}
+\begin{proof}
+Write $zuabcy$ for one arm. The far root is a nonsupport. If $z$ supports a leaf, Lemma~\ref{lem:pendant-arm-return} at
+$zud$ gives a root edge, since no root neighbors $d\in D_2$. In a fully paired star use the first
+vertex of another arm for $d$; with just one arm $u$ has degree two
+and cannot neighbor a support. Thus a gray-free $D_0$ root among
+$z,y$ is a nonsupport.
+
+The only first roots from $b$ through length four are $y$ at two
+and $z$ at three. If $y$ is pending, Lemma~\ref{lem:far-arm-hitting}
+therefore makes the incidence at $z$ free. For pending $z$ with
+$y\in B$, the first roots from $a$ through length three are $z$ at
+two and $y$ at three. Unless some length-four exit is in $B$, Lemma~\ref{lem:short-first-roots}(2) excludes this case. Such an exit uses
+$a u d j X$ with $j\in D_1$ distinct from $u,c$, giving a second
+$B$ incidence besides $cy$. It is impossible when $d$ is absent
+or its only other neighbor lies in $D_2$. All remaining cases
+give the stated incidences on the arm.
+\end{proof}
+
+\begin{lemma}[Incidences at pendant leaves]\label{lem:pendant-leaf-incidences}
+Let a binary pendant in a closed component have one null branch
+at its child $v$, and write $w$ for the start of the other branch.
+Its own and selected null incidences both have
+reduced requirements, or its null is plain with pending far root
+$y$, and a two-edge $w$--$y$ path ends through a different incidence.
+In either case the total requirement decreases by at least one unit.
+\end{lemma}
+\begin{proof}
+Write $u$ for the initial support, $v$ for its binary child and $z$
+for its root. The own incidence has reduced requirement by
+Lemma~\ref{lem:short-first-roots}(1), since the leaf at $u$ has
+only $(z,2)$ in its first-root profile through length three.
+The same holds for a supported null mate. For a plain mate write
+$vbcy$. We need only consider pending $y$. Apply the leaf comparison to $uvw$ with the
+three-edge branch $vbcy$. The return to $u$ would require a
+gray edge $yz$ at the pending $y$, so the return is a two-edge
+$y$--$w$ path avoiding $c$ by simplicity of the witness. Since $w\in D$ has no neighbor in
+$M$, the middle vertex of the two-edge $w$--$y$ path is a black
+child of $y$ different from $c$. Thus $cy$ can be omitted.
+\end{proof}
+
+\subsection{A common leaf rule for deficient tree components}
+
+\begin{theorem}[Leaves of a deficient tree component]
+\label{thm:eight-leaves-unified}
+Let $U$ be a closed tree component outside $\mathcal F$ with at least
+two positive trees. After the preliminary assignments and exemptions
+the following hold.
+\begin{enumerate}
+\item If $K_U=0$, any two leaves of $J$ save two units.
+\item If $K_U=1$, any leaf of zero reserve yields the unit needed in $U$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+At a zero-reserve two-unit leaf $u$ the only anchored neighbor
+$v$ saves a unit if it is a supported null, by
+Lemma~\ref{lem:anchored-core-return}. Otherwise $v$ is positive
+and all neighbors of $u$ besides its root $z$ and $v$ start full
+paired arms. The six-edge path from $z$ to $v$ obtained from the
+leaf at $z$ starts $zu$ by the observation preceding
+Lemma~\ref{k8pr:root-split}. It traverses a full arm and ends at
+$v$ from its root. Thus that root has two incidences and is a
+nonsupport, having a degree-two neighbor. These incidences save a unit,
+and $v$ is ordinary with positive reserve.
+
+Suppose $K_U=0$. Every ordinary leaf
+has its positive outlet in $D_2$, since ordinary zero-reserve initials
+have no gray edge and two-unit zero-reserve initials use theirs in
+$D_1$. Select two leaves and apply their rules, using
+Lemmas~\ref{k8p:lem:weak-leaf-slots} and~\ref{lem:pendant-leaf-incidences}
+at ordinary leaves. Each leaf
+saves at least one unit on its own incidences. The two leaf parts
+are disjoint, and each two-unit leaf omits an externally settled incidence.
+
+Only a pendant leaf may omit an incidence at a pending far root
+$y$. Its two-edge path from the positive outlet $w$ to $y$ ends
+through an unomitted incidence: for any other omitted incidence
+$c'y$, the only nonroot neighbor of $c'$ is in its null tree,
+whereas $w$ belongs to a positive tree. Thus the two leaf savings
+are simultaneous and cover the deficit.
+
+If $K_U=1$, at most one positive tree has nonzero reserve. Choose
+a different leaf of $J$. A two-unit leaf was handled above, and
+an ordinary pendant or plain leaf saves the required unit by
+Lemma~\ref{lem:pendant-leaf-incidences} or
+Lemma~\ref{k8p:lem:weak-leaf-slots}, respectively.
+\end{proof}
+
+\subsection{Deficient singletons}
+
+\begin{proposition}[Deficient singletons]\label{prop:eight-singletons}
+After the preliminary assignments and exemptions, every closed,
+loopless singleton of reserve at most one outside $\mathcal F$
+admits a direct assignment,
+apart from the four-edge path pair of Section~\ref{sec:root-budgets}.
+\end{proposition}
+\begin{proof}
+\emph{Two-unit initial.} Every anchored neighbor of the initial $u$
+is a supported null, so Lemma~\ref{lem:anchored-core-return} saves a unit. When the
+reserve is zero there is just one such null $s$, and its root $x$
+is settled outside. Every other branch is a full arm; at least one
+exists because $u$ neighbors a support. Apply Lemma~\ref{lem:pendant-arm-return} to $suz$. A far root is
+adjacent to $s$ or to the gray-free root $z$, so it must be $x$. Omitting both contributions covers the two-unit deficit.
+
+\emph{Ordinary initial of reserve one.}
+Let $u$ be the initial and $z$ its root. The reserve equation is
+$a+t=1+\delta$. If $a>0$ then $\delta=0$:
+the initial gray edge meets a degree-two plain-null vertex or a
+degree-three support, neither of which can neighbor a support. Thus
+$a=1,t=0$. A plain-null mate at the initial gives a full arm covered
+by Lemma~\ref{k8p:lem:weak-leaf-slots}, or a four-edge path pair
+when there is no such arm. A supported-null mate $s$ forces at
+least one arm, since $u$ neighbors a support. The leaf comparison
+at $suz$ gives a root edge or a repeated nonsupport root.
+
+If $a=0$, then $t=1+\delta>0$. Some child has at least two gray
+edges, each to a distinct null mate. A supported mate has a reduced
+incidence by Lemma~\ref{lem:short-first-roots}(1). A plain mate with
+a pending root saves a unit by Lemma~\ref{lem:far-arm-hitting},
+since the other neighbor of its terminal vertex is in $D_2$. Otherwise
+the two mate incidences each cost at most $1/3$, saving at least $4/3$.
+
+\emph{Ordinary initial of reserve zero.}
+Let $z$ be the own root. A binary pendant with child $v$ has
+surplus one. Its own and supported-null
+incidences each cost at most $1/3$. If a plain root $x$ is pending,
+Lemma~\ref{lem:pendant-leaf-incidences} gives a two-edge path
+from $x$ to the sibling branch start $w$, avoiding the displayed
+child of $x$. A supported $w$ cannot receive it: its only available
+nonleaf neighbor besides $v$ is a root, and $x$ is gray-free. For
+a plain sibling it forces the same far root $x$. In this case the
+profile at either plain branch start is $(x,2),(z,3),(x,4)$.
+If $z\in B$, then $x\in E_1$. Otherwise the own incidence costs
+zero and one unit pays $x$ once. With no pending plain root,
+three thirds suffice.
+
+In a fully paired star with $p\ge2$ arms $ua_i b_i c_i y_i$,
+the surplus is $p-1$.
+The far roots $y_i$ are distinct nonsupports, and the own root $z$
+is a nonsupport if gray-free: use the leaf comparison at $zua_1$.
+If some far root $y_i$ is pending, the two- and four-edge paths
+exclude another pending far root, and the two-edge path excludes any
+far root in $B$. The other far incidences therefore cost zero, as
+does the own incidence by Lemma~\ref{lem:far-arm-hitting} applied at
+$b_i$. A single unit suffices. Otherwise every far incidence costs
+at most $1/3$. If $z$ is pending, the profile at $a_i$ excludes any
+far root in $B$ by Lemma~\ref{lem:short-first-roots}(2), so again
+one unit suffices. In all other cases $(p+1)/3\le p-1$ suffices.
+\end{proof}
+
+\subsection{Completion}
+\label{k8p:sec:k8-simplified-assembly}
+
+\begin{theorem}[The eight-cycle lower bound]
+\label{k8p:prop:k8-simplified-completion-criterion}
+\label{thm:eight-lower}
+There is an absolute constant $C$ such that every $C_8$-saturated
+graph $G$ satisfies $e(G)\ge5|V(G)|/4-C$.
+\end{theorem}
+\begin{proof}
+Apply the common decomposition with $c=50$ and $\alpha=1/4$.
+Outside exceptional components, \eqref{eq:component-surplus}
+covers the nominal demand whenever $K_U+2\nu+o\ge2$. Set aside the path pairs, assign the open components, and exempt
+$E_0\cup E_1$. Assign the other components meeting their nominal demands.
+Lemma~\ref{lem:four-pending} now excludes four-edge paths between
+distinct pending roots with a common core parent. Exempt $E_2$
+as in Lemma~\ref{lem:far-arm-hitting}.
+
+The remaining deficient positive components are closed trees of
+reserve zero or one. Theorem~\ref{thm:eight-leaves-unified}
+covers every nontrivial such tree, and
+Proposition~\ref{prop:eight-singletons} covers the singletons.
+These assignments retain the nominal contributions at unsettled
+gray-free $D_0$ roots and at least $1/3$ at each nonexceptional $B$ root incidence
+outside the path pairs. Lemma~\ref{k8pr:root-split} settles gray-positive
+$D_0$ roots and leaves at least one unit on each $B$ gray half-edge,
+exceeding $5\tau=30/49$. Apply Lemma~\ref{lem:common-root-budget}
+with $L=2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Combine Theorems~\ref{thm:atleast-ten} and~\ref{thm:eight-lower}
+with the upper bound \eqref{eq:FK}. The finitely many orders
+$n<2k-5$ are absorbed into the additive constant.
+\end{proof}
+
+\begingroup
+\raggedright
+\emergencystretch=2em
+\begin{thebibliography}{20}
+\bibitem{ALOZ}
+J. Ai, P. Liu, S. O, J. Zhang,
+The minimum spectral radius of $tP_3$- or $K_5$-saturated graphs
+via the number of $2$-walks,
+Electron. J. Combin. 32 (2025) \#P1.30.
+\href{https://doi.org/10.37236/12492}{doi:10.37236/12492}.
+
+\bibitem{AEHK96}
+N. Alon, P. Erd\H{o}s, R. Holzman, M. Krivelevich,
+On $k$-saturated graphs with restrictions on the degrees,
+J. Graph Theory 23 (1996) 1--20.
+\href{https://doi.org/10.1002/(SICI)1097-0118(199609)23:1<1::AID-JGT1>3.0.CO;2-O}
+{doi:10.1002/(SICI)1097-0118(199609)23:1<1::AID-JGT1>3.0.CO;2-O}.
+
+\bibitem{Barefoot}
+C. A. Barefoot, L. H. Clark, R. C. Entringer, T. D. Porter,
+L. A. Sz\'ekely, Zs. Tuza, Cycle-saturated graphs of minimum size,
+Discrete Math. 150 (1996) 31--48.
+\href{https://doi.org/10.1016/0012-365X(95)00173-T}
+{doi:10.1016/0012-365X(95)00173-T}.
+
+\bibitem{BS}
+J. A. Bondy, M. Simonovits,
+Cycles of even length in graphs,
+J. Combin. Theory Ser. B 16 (1974) 97--105.
+\href{https://doi.org/10.1016/0095-8956(74)90052-5}
+ {doi:10.1016/0095-8956(74)90052-5}.
+
+\bibitem{Chen}
+Y.-C. Chen, Minimum $C_5$-saturated graphs,
+J. Graph Theory 61 (2009) 111--126.
+\href{https://doi.org/10.1002/jgt.20372}{doi:10.1002/jgt.20372}.
+
+\bibitem{CZ}
+Z. Chen, X.-D. Zhang,
+The saturated spectral radius for complete graphs,
+\href{https://arxiv.org/abs/2609.12612}{arXiv:2609.12612}, 2026.
+
+\bibitem{CFFS}
+B. L. Currie, J. R. Faudree, R. J. Faudree, J. R. Schmitt,
+A survey of minimum saturated graphs,
+Electron. J. Combin. Dynamic Surveys (2021) \#DS19.
+\href{https://doi.org/10.37236/41}{doi:10.37236/41}.
+
+\bibitem{EHM}
+P. Erd\H{o}s, A. Hajnal, J. W. Moon, A problem in graph theory,
+Amer. Math. Monthly 71 (1964) 1107--1110.
+\href{https://doi.org/10.2307/2311408}{doi:10.2307/2311408}.
+
+\bibitem{EH94}
+P. Erd\H{o}s, R. Holzman,
+On maximal triangle-free graphs,
+J. Graph Theory 18 (1994) 585--594.
+\href{https://doi.org/10.1002/jgt.3190180606}{doi:10.1002/jgt.3190180606}.
+
+\bibitem{FK}
+Z. F\"uredi, Y. Kim,
+Cycle-saturated graphs with minimum number of edges,
+J. Graph Theory 73 (2013) 203--215.
+\href{https://doi.org/10.1002/jgt.21668}{doi:10.1002/jgt.21668}.
+
+\bibitem{GLS}
+R. Gould, T. \L uczak, J. Schmitt,
+Constructive upper bounds for cycle-saturated graphs of minimum size,
+Electron. J. Combin. 13 (2006) \#R29.
+\href{https://doi.org/10.37236/1055}{doi:10.37236/1055}.
+
+\bibitem{KT}
+L. K\'aszonyi, Zs. Tuza, Saturated graphs with minimal number of edges,
+J. Graph Theory 10 (1986) 203--210.
+\href{https://doi.org/10.1002/jgt.3190100209}
+{doi:10.1002/jgt.3190100209}.
+
+\bibitem{KKKO}
+J. Kim, S.-J. Kim, A. V. Kostochka, S. O,
+The minimum spectral radius of $K_{r+1}$-saturated graphs,
+Discrete Math. 343 (2020) 112068.
+\href{https://doi.org/10.1016/j.disc.2020.112068}
+{doi:10.1016/j.disc.2020.112068}.
+
+\bibitem{KKOSW}
+J. Kim, A. V. Kostochka, S. O, Y. Shi, Z. Wang,
+A sharp lower bound for the spectral radius in $K_4$-saturated graphs,
+Discrete Math. 346 (2023) 113231.
+\href{https://doi.org/10.1016/j.disc.2022.113231}
+{doi:10.1016/j.disc.2022.113231}.
+
+\bibitem{KimCycles}
+Y. Kim, Saturation numbers of cycles,
+in: Communications in Combinatorics, Shanghai, 2025,
+\href{https://www.ibs.re.kr/ecopro/wp-content/uploads/2025/12/Communications-in-Combinatorics-pamphlet-20251212-15.pdf}{Problem 13A-5, p.~5}.
+
+\bibitem{Lan}
+Y. Lan, Y. Shi, Y. Wang, J. Zhang, The saturation number of $C_6$,
+Discrete Math. 348 (2025) 114504.
+\href{https://doi.org/10.1016/j.disc.2025.114504}
+{doi:10.1016/j.disc.2025.114504}.
+
+\bibitem{MPT}
+A. Mohammadian, M. Poursoltani, B. Tayfeh-Rezaie,
+On saturation numbers of complete multipartite graphs and even cycles,
+\href{https://arxiv.org/abs/2506.09767}{arXiv:2506.09767}, 2025.
+
+\bibitem{Ollmann}
+L. T. Ollmann, $K_{2,2}$ saturated graphs with a minimal number of edges,
+in: Proceedings of the Third Southeastern Conference on Combinatorics,
+Graph Theory, and Computing, 1972, pp. 367--392.
+
+\bibitem{Tuza}
+Zs. Tuza, Asymptotic growth of sparse saturated structures is locally
+determined, Discrete Math. 108 (1992) 397--402.
+\href{https://doi.org/10.1016/0012-365X(92)90692-9}
+{doi:10.1016/0012-365X(92)90692-9}.
+
+\bibitem{WH}
+D. Wang, Y. Hou,
+The minimum spectral radius for $K_{r+1}$-saturated graphs with $r=4,5$,
+Discrete Math. 347 (2024) 114110.
+\href{https://doi.org/10.1016/j.disc.2024.114110}
+{doi:10.1016/j.disc.2024.114110}.
+
+\bibitem{ZZ}
+J. Zhang, L. Zhang,
+The minimum spectral radius of $tP_4$-saturated graphs,
+\href{https://arxiv.org/abs/2602.09549}{arXiv:2602.09549}, 2026.
+\end{thebibliography}
+\endgroup
+
+\end{document}
